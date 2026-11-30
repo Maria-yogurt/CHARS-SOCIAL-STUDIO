@@ -193,19 +193,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .subtle-button:hover, .text-button:hover { color: var(--accent); }
 .sidebar-foot { font-size: 10px; line-height: 1.55; color: var(--muted); margin: 12px 8px 0; opacity: 0.85; }
 
-.main-area { padding: 26px 40px 60px; min-width: 0; }
+.main-area { padding: 22px 40px 60px; min-width: 0; }
 .page-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 16px;
+  padding-bottom: 14px;
   margin-bottom: 0;
   gap: 16px;
 }
-.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); margin-bottom: 6px; }
-.page-heading h1 { font-size: 22px; font-weight: 800; margin: 0; }
-.page-heading p { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+.page-heading h1 { font-size: 21px; font-weight: 800; margin: 0; }
+.heading-actions { display: flex; gap: 8px; align-items: center; }
 
 .primary-button, .outline-button {
   border-radius: 999px;
@@ -225,7 +224,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 .feed-layout {
   display: grid;
-  grid-template-columns: minmax(0, 620px) minmax(220px, 270px);
+  grid-template-columns: minmax(0, 620px) minmax(240px, 290px);
   gap: 28px;
   align-items: start;
 }
@@ -323,7 +322,7 @@ select {
 .post-card.in-thread-child { padding-top: 6px; }
 .post-card.in-thread-child.in-thread-parent { padding-bottom: 8px; }
 
-.repost-banner {
+.repost-banner, .pinned-banner {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -332,7 +331,8 @@ select {
   color: var(--muted);
   margin: 0 0 8px 34px;
 }
-.repost-banner svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+.repost-banner svg, .pinned-banner svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+.pinned-banner svg { color: var(--accent); }
 
 .post-grid { display: flex; gap: 12px; align-items: stretch; }
 .post-gutter { display: flex; flex-direction: column; align-items: center; width: 42px; flex: none; }
@@ -359,7 +359,6 @@ select {
 
 .post-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 5px 0 10px; }
 
-/* Нормальная адаптация фото под пропорции без обрезки */
 .post-image {
   display: block;
   width: auto;
@@ -434,12 +433,26 @@ select {
 .stat-btn.reply-btn:hover { color: var(--accent); }
 .stat-btn.repost-btn:hover { color: var(--repost); }
 .stat-btn.like-btn:hover { color: var(--like); }
+.stat-btn.screen-btn:hover { color: var(--accent); }
 .stat-btn.views-stat { cursor: default; }
 
 .post-actions { display: flex; gap: 10px; margin-left: auto; align-items: center; }
-.post-actions button { border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 600; padding: 3px 5px; }
-.post-actions button:hover { text-decoration: underline; }
+.post-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 5px;
+}
+.post-actions button svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.post-actions button:hover { color: var(--accent); }
+.post-actions button.pin-active { color: var(--accent); }
 .post-actions button.danger-action { color: var(--danger); }
+.post-actions button.danger-action:hover { text-decoration: underline; }
 
 .post-detail-view { max-width: 650px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-height: 520px; }
 .detail-topbar {
@@ -486,15 +499,28 @@ select {
 .mini-character .avatar { width: 38px; height: 38px; font-size: 13px; }
 .mini-character strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-character span { display: block; font-size: 11px; color: var(--muted); }
-.rail-kicker { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--accent); }
-.note-card p { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 8px 0 0; }
-.rail-footer { font-size: 9px; letter-spacing: 1.3px; color: var(--muted); padding: 4px 2px; }
-.rail-footer span { color: var(--accent); padding: 0 4px; }
 
-.characters-view { max-width: 920px; padding-top: 20px; }
-.characters-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
-.characters-toolbar h2 { font-size: 19px; margin: 0; }
-.characters-toolbar p { font-size: 12px; color: var(--muted); margin: 5px 0 0; }
+/* Блочная подсказка справа */
+.note-card { display: grid; gap: 12px; padding: 15px 16px; }
+.guide-block {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.guide-block:last-child { padding-bottom: 0; border-bottom: 0; }
+.guide-block strong {
+  display: block;
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.guide-block p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+.characters-view { max-width: 920px; padding-top: 16px; }
 .char-filter-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
 .char-filter-btn {
   border: 1px solid var(--line);
@@ -595,8 +621,8 @@ select {
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
 }
 .modal-wide { width: min(680px, 100%); }
-.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
-.modal-header h2 { font-size: 20px; margin: 0; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modal-header h2 { font-size: 19px; margin: 0; }
 .icon-button { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; padding: 4px 8px; border-radius: 8px; }
 .icon-button:hover { background: var(--surface-2); color: var(--ink); }
 .modal form { display: grid; gap: 14px; }
@@ -711,18 +737,8 @@ select {
 }
 .export-preview-box img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); }
 
-/* Лайтбокс фото */
-.lightbox {
-  background: rgba(0, 0, 0, 0.85);
-  z-index: 40;
-  padding: 20px;
-}
-.lightbox img {
-  max-width: 94vw;
-  max-height: 90vh;
-  object-fit: contain;
-  border-radius: 12px;
-}
+.lightbox { background: rgba(0, 0, 0, 0.85); z-index: 40; padding: 20px; }
+.lightbox img { max-width: 94vw; max-height: 90vh; object-fit: contain; border-radius: 12px; }
 .lightbox-close {
   position: fixed;
   top: 16px;
@@ -758,8 +774,8 @@ select {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1050px) {
-  .main-area { padding: 26px 24px; }
-  .feed-layout { grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; }
+  .main-area { padding: 22px 24px; }
+  .feed-layout { grid-template-columns: minmax(0, 1fr) 235px; gap: 16px; }
   .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -790,13 +806,12 @@ select {
   .main-area { padding: 0 0 45px; }
   .page-heading { padding: 14px 16px; }
   .page-heading h1 { font-size: 20px; }
-  .page-heading p { font-size: 12px; }
-  .page-heading > .primary-button { font-size: 0; padding: 10px 12px; white-space: nowrap; }
-  .page-heading > .primary-button:after { content: "＋"; font-size: 17px; }
+  .heading-actions .primary-button { font-size: 0; padding: 10px 12px; white-space: nowrap; }
+  .heading-actions .primary-button:after { content: "＋"; font-size: 17px; }
   .feed-layout { display: block; }
   .right-rail { display: none; }
   .feed-toolbar, .post-card, .composer-card, .post-detail-view { border-left: 0; border-right: 0; }
-  .repost-banner { margin-left: 16px; }
+  .repost-banner, .pinned-banner { margin-left: 16px; }
   .profile-view { border: 0; }
   .profile-cover { height: 145px; }
   .profile-avatar-slot { width: 106px; height: 106px; margin-top: -54px; }
