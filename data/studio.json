@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:43:36.466Z",
+  "updatedAt": "2026-11-30T16:45:42.862Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -235,6 +235,19 @@
       "comments": 55,
       "image": "data/images/pt-f2ee17bb-0-mx3hz29d.jpg",
       "updatedAt": "2026-11-30T16:43:24.752Z"
+    },
+    {
+      "id": "a9756e06-4e96-4afa-a492-36c543069052",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "что-то да делается\nфото с места событий",
+      "date": "2026-10-02T16:44:00.000Z",
+      "type": "post",
+      "likes": 2667,
+      "reposts": 38,
+      "views": 3004,
+      "comments": 44,
+      "image": "data/images/pt-a9756e06-4-mx3i1rv3.jpg",
+      "updatedAt": "2026-11-30T16:45:31.264Z"
     }
   ],
   "deleted": {
