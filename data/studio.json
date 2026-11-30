@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T18:00:01.772Z",
+  "updatedAt": "2026-11-30T18:00:40.008Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -698,15 +698,15 @@
       "id": "c0acad49-9fd8-49a6-87f1-878a2f2ed053",
       "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
       "text": "сваговая)",
-      "date": "2026-11-30T17:59:00.000Z",
+      "date": "2026-10-21T18:38:00.000Z",
       "type": "reply",
       "replyToId": "c40c6cbc-9b26-43b7-a8b4-798d2a6cd842",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 665,
+      "reposts": 3,
+      "views": 1764,
+      "comments": 4,
       "image": "",
-      "updatedAt": "2026-11-30T17:59:51.848Z"
+      "updatedAt": "2026-11-30T18:00:29.432Z"
     }
   ],
   "deleted": {
