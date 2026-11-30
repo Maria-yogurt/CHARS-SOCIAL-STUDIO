@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T18:06:23.769Z",
+  "updatedAt": "2026-11-30T18:07:02.736Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -27,17 +27,18 @@
       "handle": "@redboy18",
       "bio": "!! 鈴木茜 !! (⁠≧⁠▽⁠≦⁠) Japan, Nagasaki 🩷 Akane Suzuki 18",
       "avatar": "data/images/av-86f2a0d1-d-mx3cj6v1.jpg",
-      "banner": "data/images/bn-86f2a0d1-d-mx3cj7oc.jpg",
+      "banner": "data/images/bn-86f2a0d1-d-mx3kyd5q.jpg",
       "followers": 4557,
-      "following": 11,
+      "following": 19,
       "shared": false,
       "owner": "Машаш!",
-      "updatedAt": "2026-11-30T18:06:13.240Z",
+      "updatedAt": "2026-11-30T18:06:50.760Z",
       "followingIds": [
         "f696e8bb-e79c-4745-a013-825d3b810379",
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78"
       ],
-      "pinnedPostId": "220d62cb-7b30-47c4-b84c-a443238e3d10"
+      "pinnedPostId": "220d62cb-7b30-47c4-b84c-a443238e3d10",
+      "isPrivate": false
     },
     {
       "id": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
