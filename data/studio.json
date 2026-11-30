@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T13:44:52.796Z",
+  "updatedAt": "2026-11-30T13:45:38.001Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -51,6 +51,10 @@
       {
         "id": "305c7a40-6dfd-4f7f-a70f-4648f7ce7295",
         "deletedAt": "2026-11-30T13:02:15.366Z"
+      },
+      {
+        "id": "5a271d9b-c7a3-49d7-b903-9877f7b7bbf7",
+        "deletedAt": "2026-11-30T13:45:26.903Z"
       }
     ]
   }
