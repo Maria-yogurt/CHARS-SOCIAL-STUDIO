@@ -72,12 +72,11 @@
       </header>
 
       <section class="page-heading">
-        <div>
-          <div class="eyebrow" id="pageEyebrow">YOUR PRIVATE TIMELINE</div>
-          <h1 id="pageTitle">Лента</h1>
-          <p id="pageDescription">Публикации, ветки, ретвиты и разговоры ваших персонажей.</p>
+        <h1 id="pageTitle">Лента</h1>
+        <div class="heading-actions">
+          <button class="primary-button hidden" id="newPostTopBtn">＋ Новая публикация</button>
+          <button class="primary-button hidden" id="addCharacterBtn">＋ Создать персонажа</button>
         </div>
-        <button class="primary-button hidden" id="newPostTopBtn">＋ Новая публикация</button>
       </section>
 
       <!-- Лента -->
@@ -121,11 +120,21 @@
             <div id="miniCharacters" class="mini-characters"></div>
             <button class="outline-button full hidden" id="addCharacterRail">＋ Добавить персонажа</button>
           </div>
+
           <div class="rail-card note-card">
-            <span class="rail-kicker">ПОДСКАЗКА</span>
-            <p>Нажмите на любой пост, чтобы открыть его полностью и прочитать все комментарии. А без токена сайт работает в режиме просмотра.</p>
+            <div class="guide-block">
+              <strong>Комментарии</strong>
+              <p>Нажмите на любой пост, чтобы открыть его полностью и увидеть ответы под ним. Авторы могут отвечать прямо внутри ветки.</p>
+            </div>
+            <div class="guide-block">
+              <strong>Как публиковать свои записи</strong>
+              <p>Откройте «🔑 Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки и закрепление.</p>
+            </div>
+            <div class="guide-block">
+              <strong>Как получить доступ</strong>
+              <p>Токен доступа для записи запрашивается у владельца этого архива. Без токена сайт работает только на чтение.</p>
+            </div>
           </div>
-          <div class="rail-footer">SOCIAL STUDIO <span>·</span> PERSONAL ARCHIVE</div>
         </aside>
       </section>
 
@@ -193,13 +202,6 @@
 
       <!-- Персонажи -->
       <section id="charactersView" class="characters-view hidden">
-        <div class="characters-toolbar">
-          <div>
-            <h2>Персонажи</h2>
-            <p>Профили, от имени которых ведутся публикации.</p>
-          </div>
-          <button class="primary-button hidden" id="addCharacterBtn">＋ Создать персонажа</button>
-        </div>
         <div class="char-filter-tabs">
           <button class="char-filter-btn active" data-char-filter="all">Все</button>
           <button class="char-filter-btn" data-char-filter="mine">Мои</button>
@@ -214,7 +216,7 @@
   <div class="modal-backdrop hidden" id="characterModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="characterModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">PROFILE SETTINGS</div><h2 id="characterModalTitle">Новый персонаж</h2></div>
+        <h2 id="characterModalTitle">Новый персонаж</h2>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <form id="characterForm">
@@ -269,7 +271,7 @@
   <div class="modal-backdrop hidden" id="postModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">NEW UPDATE</div><h2 id="postModalTitle">Новая публикация</h2></div>
+        <h2 id="postModalTitle">Новая публикация</h2>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <form id="postForm">
@@ -293,6 +295,10 @@
           <label class="file-drop">▧ <span id="postImageLabel">Прикрепить изображение</span><input type="file" id="postImage" accept="image/*" hidden></label>
           <button type="button" class="outline-button hidden" id="clearPostImageBtn">Убрать фото</button>
         </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="postPinned">
+          <span>Закрепить этот пост в профиле персонажа</span>
+        </label>
         <div class="modal-actions">
           <button type="button" class="outline-button close-modal">Отмена</button>
           <button type="submit" class="primary-button">Сохранить публикацию</button>
@@ -305,7 +311,7 @@
   <div class="modal-backdrop hidden" id="repostModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="repostModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">REPOST OR QUOTE</div><h2 id="repostModalTitle">Ретвитнуть или процитировать</h2></div>
+        <h2 id="repostModalTitle">Ретвитнуть или процитировать</h2>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <form id="repostForm">
@@ -324,24 +330,23 @@
     </section>
   </div>
 
-  <!-- Модалка превью PNG -->
+  <!-- Модалка превью скриншота -->
   <div class="modal-backdrop hidden" id="exportModal">
     <section class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">SCREENSHOT STUDIO</div><h2 id="exportModalTitle">Скачать скриншот поста</h2></div>
+        <h2 id="exportModalTitle">Скачать скриншот поста</h2>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
-      <div class="export-style-bar" role="group" aria-label="Стиль скриншота">
-        <button type="button" class="style-pill active" data-export-style="twitter-light">☀ Twitter · Белая</button>
-        <button type="button" class="style-pill" data-export-style="twitter-dim">☾ Twitter · Сумерки</button>
-        <button type="button" class="style-pill" data-export-style="studio-beige">✦ Social Studio · Бежевая</button>
+      <div class="export-style-bar" role="group" aria-label="Тема скриншота">
+        <button type="button" class="style-pill active" data-export-style="twitter-light">☀ Белая тема</button>
+        <button type="button" class="style-pill" data-export-style="twitter-dim">☾ Сумерки</button>
       </div>
       <div class="export-preview-box">
         <img id="exportPreviewImg" alt="Превью скриншота публикации">
       </div>
       <div class="modal-actions">
         <button type="button" class="outline-button close-modal">Закрыть</button>
-        <button type="button" class="primary-button" id="exportDownloadBtn">↓ Скачать PNG</button>
+        <button type="button" class="primary-button" id="exportDownloadBtn">↓ Скачать скриншот</button>
       </div>
     </section>
   </div>
@@ -350,7 +355,7 @@
   <div class="modal-backdrop hidden" id="syncModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">SYNC & AUTHOR</div><h2 id="syncModalTitle">Вход для автора и GitHub</h2></div>
+        <h2 id="syncModalTitle">Вход для автора и GitHub</h2>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <form id="syncForm">
@@ -370,7 +375,7 @@
         </div>
         <label>GitHub Fine-grained Token (хранится только в этом браузере)
           <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_...">
-          <small class="field-hint">Без токена сайт работает только на чтение. С токеном и именем открывается редактирование.</small>
+          <small class="field-hint">Без токена сайт работает только на чтение. Токен можно запросить у владельца архива.</small>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="autoSyncInput">
