@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T15:31:40.169Z",
+  "updatedAt": "2026-11-30T15:53:08.159Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -53,6 +53,21 @@
         "f696e8bb-e79c-4745-a013-825d3b810379",
         "86f2a0d1-da47-4dfc-8803-400f1507a86c"
       ]
+    },
+    {
+      "id": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "name": "krasnov.",
+      "handle": "@krasnov92",
+      "bio": "Иван Александрович | 22 \nничего интересного, живу дальше",
+      "avatar": "data/images/av-2aa989ee-d-mx3g6510.jpg",
+      "banner": "data/images/bn-2aa989ee-d-mx3g65ti.jpg",
+      "followers": 252,
+      "following": 22,
+      "isPrivate": true,
+      "shared": false,
+      "owner": "Машаш!",
+      "followingIds": [],
+      "updatedAt": "2026-11-30T15:52:55.688Z"
     }
   ],
   "posts": [
