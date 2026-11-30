@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:51:03.096Z",
+  "updatedAt": "2026-11-30T16:52:42.685Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -274,6 +274,19 @@
       "comments": 50,
       "image": "data/images/pt-fa0dc265-d-mx3i72r9.jpg",
       "updatedAt": "2026-11-30T16:50:52.792Z"
+    },
+    {
+      "id": "14a54b02-0d0f-418a-84a0-da690ba0f16b",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "отработал\nстрим в сб",
+      "date": "2026-11-08T16:51:00.000Z",
+      "type": "post",
+      "likes": 3452,
+      "reposts": 39,
+      "views": 5307,
+      "comments": 45,
+      "image": "data/images/pt-14a54b02-0-mx3iarre.jpg",
+      "updatedAt": "2026-11-30T16:52:31.008Z"
     }
   ],
   "deleted": {
