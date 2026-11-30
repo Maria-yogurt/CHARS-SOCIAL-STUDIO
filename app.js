@@ -15,7 +15,9 @@ const SVG_PATHS = {
   reply: "M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z",
   repost: "M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z",
   like: "M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z",
-  views: "M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"
+  views: "M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z",
+  screen: "M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17l-1.24-1.35A2 2 0 0 0 14.12 3H9.88a2 2 0 0 0-1.47.65L7.17 5H4zm8 3.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2A2.5 2.5 0 1 0 14.5 13 2.5 2.5 0 0 0 12 10.5z",
+  pin: "M7 4.5C7 3.12 8.12 2 9.5 2h5C15.88 2 17 3.12 17 4.5c0 .75-.34 1.43-.88 1.88l.88 5.12 2 2v1.5h-6v6l-1 1-1-1v-6H5v-1.5l2-2 .88-5.12C7.34 5.93 7 5.25 7 4.5z"
 };
 
 const iconSvg = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG_PATHS[key]}"/></svg>`;
@@ -476,8 +478,8 @@ function updateSyncUI(mode = "") {
 function updatePermissionsUI() {
   const writable = canWrite();
   $("composerCard").classList.toggle("hidden", !writable);
-  $("newPostTopBtn").classList.toggle("hidden", !writable || currentView === "characters" || currentView === "detail");
-  $("addCharacterBtn").classList.toggle("hidden", !writable);
+  $("newPostTopBtn").classList.toggle("hidden", !writable || (currentView !== "feed" && currentView !== "profile"));
+  $("addCharacterBtn").classList.toggle("hidden", !writable || currentView !== "characters");
   $("addCharacterRail").classList.toggle("hidden", !writable);
   $("importBtn").classList.toggle("hidden", !writable);
 }
@@ -523,16 +525,6 @@ function setView(view) {
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $("pageTitle").textContent =
     view === "feed" ? "Лента" : view === "characters" ? "Персонажи" : view === "detail" ? "Публикация" : (personById(activeProfileId)?.name || "Профиль");
-  $("pageEyebrow").textContent =
-    view === "feed" ? "YOUR PRIVATE TIMELINE" : view === "characters" ? "CHARACTER DIRECTORY" : view === "detail" ? "POST & COMMENTS" : "CHARACTER PROFILE";
-  $("pageDescription").textContent =
-    view === "feed"
-      ? "Публикации, ветки, ретвиты и разговоры ваших персонажей."
-      : view === "characters"
-      ? "Профили авторов ленты."
-      : view === "detail"
-      ? "Полный вид публикации и ветка комментариев."
-      : "Публикации и ответы этого персонажа.";
 
   updatePermissionsUI();
   $("sidebar").classList.remove("open");
@@ -614,13 +606,14 @@ function renderQuotedCard(quoteId) {
   </div>`;
 }
 
-function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true, isFocused = false, clickable = true } = {}) {
+function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true, isFocused = false, clickable = true, isPinned = false, showPinBtn = false } = {}) {
   const isPureRepost = entry.type === "repost" && entry.repostOfId;
   const reposter = isPureRepost ? personById(entry.authorId) || { id: "", name: "Неизвестный", handle: "user" } : null;
   const p = isPureRepost ? postById(entry.repostOfId) : entry;
 
   if (isPureRepost && !p) {
     return `<article class="post-card" data-post="${entry.id}">
+      ${isPinned ? `<div class="pinned-banner">${iconSvg("pin")}<span>Закреплено</span></div>` : ""}
       <div class="repost-banner">${iconSvg("repost")}<span>${escapeHtml(reposter.name)} ретвитнул(а)</span></div>
       <div class="quoted-missing">Исходная публикация была удалена.</div>
       ${canEditCharacter(reposter) ? `<div class="post-actions" style="margin-top:8px"><button class="danger-action" data-delete-post="${entry.id}">Убрать ретвит</button></div>` : ""}
@@ -628,7 +621,9 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
   }
 
   const c = personById(p.authorId) || { id: "", name: "Неизвестный автор", handle: "user" };
-  const editable = canEditCharacter(isPureRepost ? reposter : c);
+  const ownerChar = isPureRepost ? reposter : c;
+  const editable = canEditCharacter(ownerChar);
+  const pinnedHere = ownerChar?.pinnedPostId === entry.id;
   const imgSrc = p.image ? displayImgSrc(p.image) : "";
   const parentPost = p.replyToId ? postById(p.replyToId) : null;
   const parentAuthor = parentPost ? personById(parentPost.authorId) : null;
@@ -644,9 +639,8 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
   if (hasNextInThread) classes.push("in-thread-parent");
   if (isChild) classes.push("in-thread-child");
 
-  const openTargetId = p.id;
-
-  return `<article class="${classes.join(" ")}" data-post="${entry.id}" ${clickable && !isFocused ? `data-open-post="${openTargetId}"` : ""}>
+  return `<article class="${classes.join(" ")}" data-post="${entry.id}" ${clickable && !isFocused ? `data-open-post="${p.id}"` : ""}>
+    ${isPinned ? `<div class="pinned-banner">${iconSvg("pin")}<span>Закреплено</span></div>` : ""}
     ${isPureRepost ? `<div class="repost-banner">${iconSvg("repost")}<span>${escapeHtml(reposter.name)} ретвитнул(а)</span></div>` : ""}
     <div class="post-grid">
       <div class="post-gutter">
@@ -674,8 +668,8 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
           <button type="button" class="stat-btn like-btn" data-like-post="${p.id}" title="Лайк">${iconSvg("like")}<span>${likeTotal}</span></button>
           <span class="stat-btn views-stat" title="Просмотры">${iconSvg("views")}<span>${viewTotal}</span></span>
           <div class="post-actions">
-            ${!isFocused && countRealReplies(p.id) > 0 ? `<button data-open-post="${p.id}">Комментарии (${countRealReplies(p.id)})</button>` : ""}
-            <button data-export-post="${entry.id}">PNG</button>
+            ${showPinBtn && editable ? `<button class="${pinnedHere ? "pin-active" : ""}" data-pin-post="${entry.id}" title="${pinnedHere ? "Открепить" : "Закрепить в профиле"}">${iconSvg("pin")}<span>${pinnedHere ? "Открепить" : "Закрепить"}</span></button>` : ""}
+            <button class="screen-btn" data-export-post="${entry.id}" title="Сделать скриншот поста">${iconSvg("screen")}<span>Скрин</span></button>
             ${editable ? `<button class="danger-action" data-delete-post="${entry.id}">Удалить</button>` : ""}
           </div>
         </div>
@@ -693,7 +687,6 @@ function renderFeed() {
     posts = posts.filter((p) => p.authorId === author);
   }
   if (activeFilter === "all") {
-    // В ленте скрываем ответы, у которых есть родительский пост — они видны при клике на пост!
     posts = posts.filter((p) => !(p.replyToId && allById.has(p.replyToId) && p.type !== "repost"));
   } else if (activeFilter === "posts") {
     posts = posts.filter((p) => p.type !== "reply");
@@ -720,7 +713,7 @@ function renderFeed() {
   $("feedList").innerHTML = posts.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("");
 }
 
-/* ---------- Post Detail View (Пост + комментарии под ним) ---------- */
+/* ---------- Post Detail View ---------- */
 function openPostDetail(postId) {
   let target = postById(postId);
   if (!target) return;
@@ -759,9 +752,7 @@ function renderReplyTree(parentId, isTopLevel = true) {
       .sort((a, b) => new Date(a.date) - new Date(b.date));
     const hasKids = subReplies.length > 0;
     html += renderPostCard(r, { isChild: !isTopLevel, hasNextInThread: hasKids, showReplyContext: false, clickable: true });
-    if (hasKids) {
-      html += renderReplyTree(r.id, false);
-    }
+    if (hasKids) html += renderReplyTree(r.id, false);
   }
   return html;
 }
@@ -773,7 +764,6 @@ function renderPostDetail() {
     return;
   }
 
-  // Собираем цепочку родительских постов вверх
   const ancestors = [];
   let cursor = focused;
   const seen = new Set([focused.id]);
@@ -794,18 +784,17 @@ function renderPostDetail() {
     hasNextInThread: false,
     showReplyContext: false,
     isFocused: true,
-    clickable: false
+    clickable: false,
+    showPinBtn: true
   });
 
   $("detailThreadList").innerHTML = ancestorsHtml + focusedHtml;
 
-  // Быстрая форма ответа видна только авторизованному автору с доступными персонажами
   const editable = myCharacters();
   const canReplyInline = canWrite() && editable.length > 0;
   $("detailReplyBox").classList.toggle("hidden", !canReplyInline);
   if (canReplyInline) updateDetailReplyAvatar();
 
-  // Комментарии под постом
   const repliesHtml = renderReplyTree(focused.id, true);
   const replyCount = countRealReplies(focused.id);
   $("detailCommentsList").innerHTML = repliesHtml
@@ -930,14 +919,38 @@ function renderProfile() {
   $("profileFollowing").textContent = Number(c.following) || 0;
 
   let shown = posts;
-  if (activeProfileFilter === "all") shown = posts.filter((p) => p.type !== "reply");
-  else if (activeProfileFilter === "posts") shown = posts.filter((p) => p.type !== "reply");
-  else if (activeProfileFilter === "replies") shown = posts.filter((p) => p.type === "reply");
+  if (activeProfileFilter === "all" || activeProfileFilter === "posts") {
+    shown = posts.filter((p) => p.type !== "reply");
+  } else if (activeProfileFilter === "replies") {
+    shown = posts.filter((p) => p.type === "reply");
+  }
   shown.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  $("profileFeed").innerHTML = shown.length
-    ? shown.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("")
-    : `<div class="empty-state" style="margin:16px"><strong>Пока нет записей</strong><p>Публикации ${escapeHtml(c.name)} появятся здесь.</p></div>`;
+  let html = "";
+  const pinnedPost = activeProfileFilter !== "replies" && c.pinnedPostId ? shown.find((p) => p.id === c.pinnedPostId) : null;
+  if (pinnedPost) {
+    html += renderPostCard(pinnedPost, { showReplyContext: true, clickable: true, isPinned: true, showPinBtn: true });
+    shown = shown.filter((p) => p.id !== pinnedPost.id);
+  }
+  html += shown.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true, showPinBtn: true })).join("");
+
+  $("profileFeed").innerHTML = html || `<div class="empty-state" style="margin:16px"><strong>Пока нет записей</strong><p>Публикации ${escapeHtml(c.name)} появятся здесь.</p></div>`;
+}
+
+/* ---------- Pinning ---------- */
+async function togglePinPost(entryId) {
+  if (!requireWriteAccess()) return;
+  const entry = postById(entryId);
+  if (!entry) return;
+  const c = personById(entry.authorId);
+  if (!c || !canEditCharacter(c)) return;
+
+  const isAlreadyPinned = c.pinnedPostId === entry.id;
+  c.pinnedPostId = isAlreadyPinned ? "" : entry.id;
+  c.updatedAt = new Date().toISOString();
+  await markChanged();
+  render();
+  showToast(isAlreadyPinned ? "Публикация откреплена" : "Закреплено в профиле персонажа");
 }
 
 /* ---------- Modals: Character, Post, Reply & Repost ---------- */
@@ -1016,7 +1029,8 @@ function openPostModal(id = null, authorId = null, replyToId = null) {
   $("postForm").reset();
   $("postId").value = p?.id || "";
   renderCharacterOptions();
-  $("postAuthor").value = p?.authorId || authorId || editable[0].id;
+  const chosenAuthor = p?.authorId || authorId || editable[0].id;
+  $("postAuthor").value = chosenAuthor;
   $("postText").value = p?.text || "";
   $("postDate").value = p ? toLocalInput(p.date) : toLocalInput(new Date());
   const finalReplyId = p ? p.replyToId || "" : replyToId || "";
@@ -1025,6 +1039,8 @@ function openPostModal(id = null, authorId = null, replyToId = null) {
   $("postReposts").value = p?.reposts ?? 0;
   $("postViews").value = p?.views ?? 0;
   $("postComments").value = p?.comments ?? 0;
+  const charObj = personById(chosenAuthor);
+  $("postPinned").checked = Boolean(p && charObj?.pinnedPostId === p.id);
   postImage = p?.image || "";
   updatePostImageUI();
   updateReplyContextUI(finalReplyId);
@@ -1051,6 +1067,7 @@ async function saveCharacter(e) {
   const id = $("characterId").value;
   const existing = id ? personById(id) : null;
   const data = {
+    ...(existing || {}),
     id: id || uid(),
     name: $("characterName").value.trim(),
     handle: handleValue($("characterHandle").value),
@@ -1078,6 +1095,7 @@ async function savePost(e) {
   const id = $("postId").value;
   const existing = id ? postById(id) : null;
   const replyToId = $("postReplyToId").value || "";
+  const now = new Date().toISOString();
   const data = {
     ...(existing || {}),
     id: id || uid(),
@@ -1091,7 +1109,7 @@ async function savePost(e) {
     views: Math.max(0, Number($("postViews").value) || 0),
     comments: Math.max(0, Number($("postComments").value) || 0),
     image: postImage,
-    updatedAt: new Date().toISOString()
+    updatedAt: now
   };
   if (!data.text) {
     showToast("Добавьте текст публикации.");
@@ -1099,6 +1117,18 @@ async function savePost(e) {
   }
   if (id) state.posts = state.posts.map((p) => (p.id === id ? data : p));
   else state.posts.push(data);
+
+  const authorChar = personById(data.authorId);
+  if (authorChar) {
+    if ($("postPinned").checked) {
+      authorChar.pinnedPostId = data.id;
+      authorChar.updatedAt = now;
+    } else if (authorChar.pinnedPostId === data.id) {
+      authorChar.pinnedPostId = "";
+      authorChar.updatedAt = now;
+    }
+  }
+
   await markChanged();
   $("postModal").classList.add("hidden");
   render();
@@ -1224,8 +1254,15 @@ async function deletePost(id) {
   const entry = postById(id);
   if (!entry || !canEditCharacter(personById(entry.authorId))) return;
   if (!confirm("Удалить эту запись?")) return;
+  const now = new Date().toISOString();
   state.posts = state.posts.filter((x) => x.id !== id);
-  state.deleted.posts.push({ id, deletedAt: new Date().toISOString() });
+  state.deleted.posts.push({ id, deletedAt: now });
+  for (const c of state.characters) {
+    if (c.pinnedPostId === id) {
+      c.pinnedPostId = "";
+      c.updatedAt = now;
+    }
+  }
   await markChanged();
   if (activeDetailPostId === id) setView(previousView || "feed");
   render();
@@ -1250,7 +1287,7 @@ async function deleteCharacter(id) {
   showToast("Персонаж удалён");
 }
 
-/* ---------- PNG Export Modal + Vector Canvas (без обрезки фото) ---------- */
+/* ---------- PNG Export Modal + Vector Canvas ---------- */
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1308,21 +1345,6 @@ const EXPORT_PALETTES = {
     avatarInk: "#1d9bf0",
     font: "-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif",
     radius: 16
-  },
-  "studio-beige": {
-    outerBg: "#f4f1ec",
-    cardBg: "#fffdfa",
-    cardBorder: "#e9e5dd",
-    quoteBg: "#f8f6f2",
-    ink: "#282925",
-    muted: "#898980",
-    accent: "#8d5d67",
-    pillBg: "#f1e7e8",
-    line: "#e9e5dd",
-    avatarBg: "#e7e1d9",
-    avatarInk: "#837c72",
-    font: "-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif",
-    radius: 22
   }
 };
 
@@ -1424,7 +1446,6 @@ async function renderPostToBlob(entryId, styleKey) {
   const lineH = 38;
   const textHeight = Math.max(1, lines.length) * lineH;
 
-  // Фото вписывается полностью с сохранением пропорций (без обрезки!)
   let drawImgW = 0;
   let drawImgH = 0;
   if (image) {
@@ -1862,6 +1883,12 @@ function handlePostContainerClick(e) {
   if (profile) {
     e.stopPropagation();
     openProfile(profile.dataset.openProfile);
+    return;
+  }
+  const pin = e.target.closest("[data-pin-post]");
+  if (pin) {
+    e.stopPropagation();
+    togglePinPost(pin.dataset.pinPost);
     return;
   }
   const reply = e.target.closest("[data-reply-post]");
