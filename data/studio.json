@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:01:21.016Z",
+  "updatedAt": "2026-11-30T16:01:44.770Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -141,6 +141,20 @@
       "comments": 4,
       "image": "data/images/pt-116b60d9-e-mx3ggpm4.jpg",
       "updatedAt": "2026-11-30T16:01:08.102Z"
+    },
+    {
+      "id": "6141bef8-85c9-4bd4-a8f1-8f0885f21ea4",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "ДА НУ ПОШЕЛ НАХУЙ",
+      "date": "2026-11-30T16:01:34.749Z",
+      "updatedAt": "2026-11-30T16:01:34.749Z",
+      "type": "reply",
+      "replyToId": "116b60d9-efd7-46d7-bc58-aa2994397803",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": ""
     }
   ],
   "deleted": {
