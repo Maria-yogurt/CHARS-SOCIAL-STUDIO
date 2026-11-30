@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:46:25.575Z",
+  "updatedAt": "2026-11-30T17:47:12.534Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -610,6 +610,20 @@
       "views": 1992,
       "comments": 33,
       "image": ""
+    },
+    {
+      "id": "30b51504-9113-4ab3-beca-7c229c85a42e",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "че за чорт на чортолете",
+      "date": "2026-10-29T17:52:00.000Z",
+      "type": "reply",
+      "replyToId": "1714a650-59de-482e-a3fb-fc6a4f231718",
+      "likes": 27,
+      "reposts": 1,
+      "views": 789,
+      "comments": 2,
+      "image": "",
+      "updatedAt": "2026-11-30T17:47:02.200Z"
     }
   ],
   "deleted": {
