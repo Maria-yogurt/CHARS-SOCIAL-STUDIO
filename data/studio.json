@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T15:59:14.755Z",
+  "updatedAt": "2026-11-30T16:01:21.016Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -128,6 +128,19 @@
       "views": 2701,
       "comments": 9,
       "image": "data/images/pt-6091cb88-6-mx3gdfyr.jpg"
+    },
+    {
+      "id": "116b60d9-efd7-46d7-bc58-aa2994397803",
+      "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
+      "text": "Клянусь... перепутал",
+      "date": "2026-06-01T04:14:00.000Z",
+      "type": "post",
+      "likes": 652,
+      "reposts": 12,
+      "views": 2589,
+      "comments": 4,
+      "image": "data/images/pt-116b60d9-e-mx3ggpm4.jpg",
+      "updatedAt": "2026-11-30T16:01:08.102Z"
     }
   ],
   "deleted": {
