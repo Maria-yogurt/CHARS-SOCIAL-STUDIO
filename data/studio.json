@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:23:24.389Z",
+  "updatedAt": "2026-11-30T17:25:08.792Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -463,6 +463,19 @@
       "comments": 1,
       "image": "",
       "updatedAt": "2026-11-30T17:23:16.168Z"
+    },
+    {
+      "id": "8c910dae-58ce-47ec-a6d1-00924ca14f6c",
+      "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "text": "никогда не думала что увижу себя в виде тачки когда нибудь...",
+      "date": "2026-10-12T15:23:00.000Z",
+      "type": "post",
+      "likes": 458,
+      "reposts": 12,
+      "views": 902,
+      "comments": 27,
+      "image": "data/images/pt-8c910dae-5-mx3jghhg.jpg",
+      "updatedAt": "2026-11-30T17:24:55.936Z"
     }
   ],
   "deleted": {
