@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:52:57.445Z",
+  "updatedAt": "2026-11-30T17:53:35.538Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -656,14 +656,14 @@
       "id": "5d394dc0-ea3e-480f-9895-1e97a0a47413",
       "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "text": "леее камеру свою вырубай",
-      "date": "2026-11-30T17:52:47.152Z",
-      "updatedAt": "2026-11-30T17:52:47.152Z",
+      "date": "2026-11-09T21:52:00.000Z",
+      "updatedAt": "2026-11-30T17:53:25.416Z",
       "type": "reply",
       "replyToId": "dff22721-1291-4617-b525-39e99fb33eab",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 138,
+      "reposts": 6,
+      "views": 894,
+      "comments": 11,
       "image": ""
     }
   ],
