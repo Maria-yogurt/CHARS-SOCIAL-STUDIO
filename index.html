@@ -84,6 +84,17 @@
         </aside>
       </section>
 
+      <section id="profileView" class="profile-view hidden">
+        <div class="profile-cover" id="profileBanner"></div>
+        <div class="profile-main-head">
+          <div id="profileAvatar" class="profile-avatar-slot"></div>
+          <div class="profile-head-actions"><button class="outline-button" id="profileEditBtn">Изменить профиль</button><button class="primary-button" id="profileWriteBtn">＋ Написать</button></div>
+        </div>
+        <div class="profile-identity"><h2 id="profileName"></h2><div class="profile-handle" id="profileHandle"></div><p id="profileBio"></p><div class="profile-counts"><span><b id="profilePostsCount">0</b> публикаций</span><span><b id="profileFollowing">0</b> читает</span><span><b id="profileFollowers">0</b> читателей</span></div></div>
+        <div class="profile-tabs"><button class="active" data-profile-filter="all">Публикации и ответы</button><button data-profile-filter="posts">Публикации</button><button data-profile-filter="replies">Ответы</button></div>
+        <div id="profileFeed" class="feed-list"></div>
+      </section>
+
       <section id="charactersView" class="characters-view hidden">
         <div class="characters-toolbar">
           <div><h2>Ваши персонажи</h2><p>Профили, от имени которых можно вести публикации.</p></div>
@@ -103,10 +114,13 @@
           <div class="avatar avatar-large avatar-placeholder" id="avatarPreview">?</div>
           <div><strong>Аватар профиля</strong><p>Квадратное изображение будет аккуратно обрезано.</p><label class="text-button upload-link" for="avatarInput">Загрузить изображение</label><input type="file" id="avatarInput" accept="image/*" hidden></div>
         </div>
+        <div class="banner-preview"><div id="bannerPreview"></div><div><strong>Баннер профиля</strong><p>Широкое изображение в шапке аккаунта.</p><label class="text-button upload-link" for="bannerInput">Загрузить баннер</label><input type="file" id="bannerInput" accept="image/*" hidden></div></div>
         <div class="form-grid">
           <label>Отображаемое имя<input id="characterName" maxlength="50" required placeholder="Например, Александр"></label>
           <label>Имя пользователя<input id="characterHandle" maxlength="30" placeholder="@username"></label>
           <label class="span-two">Описание профиля<textarea id="characterBio" rows="3" maxlength="180" placeholder="Пара слов о персонаже..."></textarea></label>
+          <label>Читатели<input id="characterFollowers" type="number" min="0" value="0"></label>
+          <label>Читает<input id="characterFollowing" type="number" min="0" value="0"></label>
         </div>
         <div class="modal-actions"><button type="button" class="outline-button close-modal">Отмена</button><button type="submit" class="primary-button">Сохранить профиль</button></div>
       </form>
