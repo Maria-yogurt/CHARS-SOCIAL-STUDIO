@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:40:50.564Z",
+  "updatedAt": "2026-11-30T16:43:36.466Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -222,6 +222,19 @@
       "comments": 49,
       "image": "data/images/pt-094fd198-6-mx3hsjum.jpg",
       "updatedAt": "2026-11-30T16:39:46.560Z"
+    },
+    {
+      "id": "f2ee17bb-0a54-4a24-986e-e5928f2676df",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "сегодня на интеллигентном",
+      "date": "2026-10-26T03:44:00.000Z",
+      "type": "post",
+      "likes": 4583,
+      "reposts": 81,
+      "views": 6824,
+      "comments": 55,
+      "image": "data/images/pt-f2ee17bb-0-mx3hz29d.jpg",
+      "updatedAt": "2026-11-30T16:43:24.752Z"
     }
   ],
   "deleted": {
