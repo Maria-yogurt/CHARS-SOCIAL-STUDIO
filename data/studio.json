@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:44:48.842Z",
+  "updatedAt": "2026-11-30T17:45:32.556Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -596,6 +596,20 @@
       "comments": 39,
       "image": "data/images/pt-47ac56bd-9-mx3k4vb8.jpg",
       "updatedAt": "2026-11-30T17:44:38.632Z"
+    },
+    {
+      "id": "1714a650-59de-482e-a3fb-fc6a4f231718",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "свага брат",
+      "date": "2026-11-30T17:45:22.320Z",
+      "updatedAt": "2026-11-30T17:45:22.320Z",
+      "type": "reply",
+      "replyToId": "47ac56bd-9dd9-4d02-bcc0-80f96ff75197",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": ""
     }
   ],
   "deleted": {
