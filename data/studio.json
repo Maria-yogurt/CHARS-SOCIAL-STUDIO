@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:14:46.970Z",
+  "updatedAt": "2026-11-30T17:20:09.191Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -73,6 +73,21 @@
         "86f2a0d1-da47-4dfc-8803-400f1507a86c"
       ],
       "updatedAt": "2026-11-30T17:14:35.544Z"
+    },
+    {
+      "id": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "name": "анютка*⁠･⁠｡⁠.ﾟ⁠+⁠",
+      "handle": "@lil_nuta",
+      "bio": "мимо крокодилом",
+      "avatar": "data/images/av-1123cf0c-9-mx3ja1m3.jpg",
+      "banner": "data/images/bn-1123cf0c-9-mx3ja2hd.jpg",
+      "followers": 289,
+      "following": 49,
+      "isPrivate": false,
+      "shared": false,
+      "owner": "Машаш!",
+      "followingIds": [],
+      "updatedAt": "2026-11-30T17:19:56.640Z"
     }
   ],
   "posts": [
