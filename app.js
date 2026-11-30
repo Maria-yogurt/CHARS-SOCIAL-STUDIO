@@ -6,6 +6,9 @@ let currentView = "feed";
 let activeFilter = "all";
 let quickImage = "";
 let characterAvatar = "";
+let characterBanner = "";
+let activeProfileId = null;
+let activeProfileFilter = "all";
 let postImage = "";
 let toastTimer;
 
@@ -61,11 +64,13 @@ function setView(view) {
   currentView=view;
   $("feedView").classList.toggle("hidden",view!=="feed");
   $("charactersView").classList.toggle("hidden",view!=="characters");
+  $("profileView").classList.toggle("hidden",view!=="profile");
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-  $("pageTitle").textContent=view==="feed"?"Лента":"Персонажи";
-  $("pageEyebrow").textContent=view==="feed"?"YOUR PRIVATE TIMELINE":"CHARACTER DIRECTORY";
-  $("pageDescription").textContent=view==="feed"?"Публикации, маленькие события и разговоры ваших персонажей.":"Управляйте профилями авторов вашей личной ленты.";
+  $("pageTitle").textContent=view==="feed"?"Лента":view==="characters"?"Персонажи":(personById(activeProfileId)?.name||"Профиль");
+  $("pageEyebrow").textContent=view==="feed"?"YOUR PRIVATE TIMELINE":view==="characters"?"CHARACTER DIRECTORY":"CHARACTER PROFILE";
+  $("pageDescription").textContent=view==="feed"?"Публикации, маленькие события и разговоры ваших персонажей.":view==="characters"?"Управляйте профилями авторов вашей личной ленты.":"Публикации и ответы этого персонажа.";
   $("newPostTopBtn").classList.toggle("hidden",view!=="feed");
+  if(view==="profile") renderProfile();
   $("sidebar").classList.remove("open");
   if(view==="characters") renderCharacters();
 }
@@ -75,9 +80,10 @@ function render() {
   if(currentAvatar) currentAvatar.outerHTML=first
     ? (first.avatar?`<img id="composerAvatar" class="avatar" src="${first.avatar}" alt="">`:`<div id="composerAvatar" class="avatar avatar-placeholder">${escapeHtml(initials(first.name))}</div>`)
     : `<div class="avatar avatar-placeholder" id="composerAvatar">?</div>`;
+  if(currentView==="profile") renderProfile();
 }
 function renderMiniCharacters() {
-  $("miniCharacters").innerHTML=state.characters.slice(0,5).map(c=>`<div class="mini-character">${avatarHtml(c)}<div style="min-width:0"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(handleValue(c.handle))}</span></div></div>`).join("") || `<div class="empty-small" style="font-size:10px;color:#999">Пока никого нет</div>`;
+  $("miniCharacters").innerHTML=state.characters.slice(0,5).map(c=>`<button class="mini-character mini-character-button" data-open-profile="${c.id}">${avatarHtml(c)}<div style="min-width:0"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(handleValue(c.handle))}</span></div></button>`).join("") || `<div class="empty-small" style="font-size:10px;color:#999">Пока никого нет</div>`;
 }
 function renderCharacterOptions() {
   const select=$("authorFilter"), postAuthor=$("postAuthor");
@@ -100,7 +106,7 @@ function renderFeed() {
   $("feedList").innerHTML=posts.map(p=>{
     const c=personById(p.authorId)||{name:"Неизвестный автор",handle:"user"};
     return `<article class="post-card" data-post="${p.id}">
-      <div class="post-head">${avatarHtml(c)}<div class="post-author"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(handleValue(c.handle))}</span></div><time class="post-time">${escapeHtml(formatDate(p.date))}</time><button class="more-button" data-edit-post="${p.id}" aria-label="Редактировать">···</button></div>
+      <div class="post-head"><button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button><div class="post-author"><button class="author-link" data-open-profile="${c.id}"><strong>${escapeHtml(c.name)}</strong></button><span>${escapeHtml(handleValue(c.handle))}</span></div><time class="post-time">${escapeHtml(formatDate(p.date))}</time><button class="more-button" data-edit-post="${p.id}" aria-label="Редактировать">···</button></div>
       <div class="post-text">${p.type==="reply"?'<span class="post-type">ОТВЕТ</span><br>':""}${escapeHtml(p.text).replace(/\n/g,"<br>")}</div>
       ${p.image?`<img class="post-image" src="${p.image}" alt="Изображение к публикации">`:""}
       <div class="post-stats"><span>♡ <b>${Number(p.likes)||0}</b></span><span>↻ <b>${Number(p.reposts)||0}</b></span><span>▢ <b>${Number(p.comments)||0}</b></span><span>◉ <b>${Number(p.views)||0}</b></span><div class="post-actions"><button data-export-post="${p.id}">Скачать PNG</button><button data-delete-post="${p.id}">Удалить</button></div></div>
@@ -110,21 +116,36 @@ function renderFeed() {
 function renderCharacters() {
   $("characterGrid").innerHTML=state.characters.map(c=>{
     const count=state.posts.filter(p=>p.authorId===c.id).length;
-    return `<article class="character-card">${`<div class="character-card-top">${avatarHtml(c)}<div><h3>${escapeHtml(c.name)}</h3><span class="handle">${escapeHtml(handleValue(c.handle))}</span></div></div>`}<p class="bio">${escapeHtml(c.bio||"Описание пока не добавлено.")}</p><div class="character-meta">${count} публикаций</div><div class="character-card-actions"><button class="outline-button" data-edit-character="${c.id}">Изменить</button><button class="outline-button" data-write-character="${c.id}">Написать</button></div></article>`;
+    return `<article class="character-card">${`<div class="character-card-top"><button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button><div><h3><button class="author-link" data-open-profile="${c.id}">${escapeHtml(c.name)}</button></h3><span class="handle">${escapeHtml(handleValue(c.handle))}</span></div></div>`}<p class="bio">${escapeHtml(c.bio||"Описание пока не добавлено.")}</p><div class="character-meta">${count} записей · ${Number(c.followers)||0} читателей</div><div class="character-card-actions"><button class="outline-button" data-open-profile="${c.id}">Открыть аккаунт</button><button class="outline-button" data-edit-character="${c.id}">Изменить</button><button class="outline-button" data-write-character="${c.id}">Написать</button></div></article>`;
   }).join("") || `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
   const b=$("firstCharacterBtn"); if(b)b.onclick=()=>openCharacterModal();
 }
+function openProfile(id){ if(!personById(id))return; activeProfileId=id; activeProfileFilter="all"; setView("profile"); document.querySelectorAll("[data-profile-filter]").forEach(b=>b.classList.toggle("active",b.dataset.profileFilter===activeProfileFilter)); }
+function renderProfile(){
+  const c=personById(activeProfileId); if(!c){setView("characters");return;}
+  $("profileBanner").style.backgroundImage=c.banner?`url("${c.banner}")`:"";
+  $("profileAvatar").innerHTML=avatarHtml(c,"profile-avatar");
+  $("profileName").textContent=c.name; $("profileHandle").textContent=handleValue(c.handle); $("profileBio").textContent=c.bio||"";
+  const posts=state.posts.filter(p=>p.authorId===c.id); $("profilePostsCount").textContent=posts.length;
+  $("profileFollowers").textContent=Number(c.followers)||0; $("profileFollowing").textContent=Number(c.following)||0;
+  let shown=posts; if(activeProfileFilter==="posts")shown=posts.filter(p=>p.type!=="reply"); if(activeProfileFilter==="replies")shown=posts.filter(p=>p.type==="reply");
+  shown.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  $("profileFeed").innerHTML=shown.length?shown.map(p=>`<article class="post-card"><div class="post-head">${avatarHtml(c)}<div class="post-author"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(handleValue(c.handle))}</span></div><time class="post-time">${escapeHtml(formatDate(p.date))}</time><button class="more-button" data-edit-post="${p.id}">···</button></div><div class="post-text">${p.type==="reply"?'<span class="post-type">ОТВЕТ</span><br>':""}${escapeHtml(p.text).replace(/\n/g,"<br>")}</div>${p.image?`<img class="post-image" src="${p.image}" alt="Изображение к публикации">`:""}<div class="post-stats"><span>♡ <b>${Number(p.likes)||0}</b></span><span>↻ <b>${Number(p.reposts)||0}</b></span><span>▢ <b>${Number(p.comments)||0}</b></span><span>◉ <b>${Number(p.views)||0}</b></span><div class="post-actions"><button data-export-post="${p.id}">Скачать PNG</button><button data-delete-post="${p.id}">Удалить</button></div></div></article>`).join(""):`<div class="empty-state"><strong>Пока нет записей</strong><p>Публикации и ответы ${escapeHtml(c.name)} появятся здесь.</p></div>`;
+}
+
 function openCharacterModal(id=null) {
   const c=id?personById(id):null;
   $("characterForm").reset(); $("characterId").value=c?.id||"";
   $("characterName").value=c?.name||""; $("characterHandle").value=c?.handle||"";
-  $("characterBio").value=c?.bio||""; characterAvatar=c?.avatar||"";
-  updateAvatarPreview(); $("characterModalTitle").textContent=c?"Редактировать персонажа":"Новый персонаж";
+  $("characterBio").value=c?.bio||""; characterAvatar=c?.avatar||""; characterBanner=c?.banner||"";
+  $("characterFollowers").value=c?.followers??0; $("characterFollowing").value=c?.following??0;
+  updateAvatarPreview(); updateBannerPreview(); $("characterModalTitle").textContent=c?"Редактировать персонажа":"Новый персонаж";
   $("characterModal").classList.remove("hidden"); $("characterName").focus();
 }
 function updateAvatarPreview() {
   $("avatarPreview").outerHTML=characterAvatar?`<img id="avatarPreview" class="avatar avatar-large" src="${characterAvatar}" alt="">`:`<div id="avatarPreview" class="avatar avatar-large avatar-placeholder">${escapeHtml(initials($("characterName").value))}</div>`;
 }
+function updateBannerPreview(){ $("bannerPreview").style.backgroundImage=characterBanner?`url("${characterBanner}")`:"none"; $("bannerPreview").classList.toggle("has-banner",!!characterBanner); }
 function openPostModal(id=null, authorId=null) {
   if(!state.characters.length){showToast("Сначала создайте персонажа.");openCharacterModal();return;}
   const p=id?state.posts.find(x=>x.id===id):null;
@@ -152,10 +173,10 @@ function readImage(file) {
 async function saveCharacter(e) {
   e.preventDefault();
   const id=$("characterId").value;
-  const data={id:id||uid(),name:$("characterName").value.trim(),handle:handleValue($("characterHandle").value),bio:$("characterBio").value.trim(),avatar:characterAvatar};
+  const data={id:id||uid(),name:$("characterName").value.trim(),handle:handleValue($("characterHandle").value),bio:$("characterBio").value.trim(),avatar:characterAvatar,banner:characterBanner,followers:Math.max(0,Number($("characterFollowers").value)||0),following:Math.max(0,Number($("characterFollowing").value)||0)};
   if(!data.name)return;
   if(id) state.characters=state.characters.map(c=>c.id===id?data:c); else state.characters.push(data);
-  await saveState(); $("characterModal").classList.add("hidden"); render(); showToast(id?"Профиль обновлён":"Персонаж создан");
+  await saveState(); $("characterModal").classList.add("hidden"); render(); if(activeProfileId===data.id)renderProfile(); showToast(id?"Профиль обновлён":"Персонаж создан");
 }
 async function savePost(e) {
   e.preventDefault();
@@ -228,17 +249,25 @@ $("quickPostBtn").onclick=quickPublish;
 $("characterForm").addEventListener("submit",saveCharacter);
 $("postForm").addEventListener("submit",savePost);
 $("characterName").addEventListener("input",updateAvatarPreview);
+$("bannerInput").addEventListener("change",async e=>{try{characterBanner=await readImage(e.target.files[0]);updateBannerPreview();}catch(err){showToast(err.message);}});
+$("profileEditBtn").onclick=()=>openCharacterModal(activeProfileId);
+$("profileWriteBtn").onclick=()=>openPostModal(null,activeProfileId);
+$("profileView").addEventListener("click",e=>{const b=e.target.closest("[data-profile-filter]");if(!b)return;activeProfileFilter=b.dataset.profileFilter;document.querySelectorAll("[data-profile-filter]").forEach(x=>x.classList.toggle("active",x===b));renderProfile();});
 $("avatarInput").addEventListener("change",async e=>{try{characterAvatar=await readImage(e.target.files[0]);updateAvatarPreview();}catch(err){showToast(err.message);}});
 $("postImage").addEventListener("change",async e=>{try{postImage=await readImage(e.target.files[0]);$("postImageLabel").textContent=e.target.files[0]?.name||"Прикрепить изображение";}catch(err){showToast(err.message);}});
 $("quickPostImage").addEventListener("change",async e=>{try{quickImage=await readImage(e.target.files[0]);$("quickImageName").textContent=e.target.files[0]?.name||"";}catch(err){showToast(err.message);}});
 $("authorFilter").addEventListener("change",renderFeed);
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderFeed();}));
-$("feedList").addEventListener("click",e=>{
+function handlePostActions(e){
   const edit=e.target.closest("[data-edit-post]");if(edit)openPostModal(edit.dataset.editPost);
   const del=e.target.closest("[data-delete-post]");if(del)deletePost(del.dataset.deletePost);
   const exp=e.target.closest("[data-export-post]");if(exp)exportPostImage(exp.dataset.exportPost);
-});
+}
+$("feedList").addEventListener("click",e=>{const profile=e.target.closest("[data-open-profile]");if(profile){openProfile(profile.dataset.openProfile);return;}handlePostActions(e);});
+$("profileFeed").addEventListener("click",handlePostActions);
+$("miniCharacters").addEventListener("click",e=>{const b=e.target.closest("[data-open-profile]");if(b)openProfile(b.dataset.openProfile);});
 $("characterGrid").addEventListener("click",e=>{
+  const profile=e.target.closest("[data-open-profile]");if(profile){openProfile(profile.dataset.openProfile);return;}
   const edit=e.target.closest("[data-edit-character]");if(edit)openCharacterModal(edit.dataset.editCharacter);
   const write=e.target.closest("[data-write-character]");if(write)openPostModal(null,write.dataset.writeCharacter);
   const del=e.target.closest("[data-delete-character]");if(del)deleteCharacter(del.dataset.deleteCharacter);
