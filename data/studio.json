@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:01:18.090Z",
+  "updatedAt": "2026-11-30T17:03:02.788Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -354,6 +354,19 @@
       "comments": 1,
       "image": "",
       "updatedAt": "2026-11-30T17:01:07.896Z"
+    },
+    {
+      "id": "1ea90115-bbd2-47d2-b896-640c8c1d9fc1",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "я больше никогда не буду шутить нахуй... и смеяться в общественных местах тоже",
+      "date": "2026-10-20T12:35:00.000Z",
+      "type": "post",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": "data/images/pt-1ea90115-b-mx3io28i.jpg",
+      "updatedAt": "2026-11-30T17:02:50.658Z"
     }
   ],
   "deleted": {
