@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:54:01.969Z",
+  "updatedAt": "2026-11-30T16:55:31.371Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -300,6 +300,19 @@
       "comments": 110,
       "image": "",
       "updatedAt": "2026-11-30T16:53:51.560Z"
+    },
+    {
+      "id": "9af57a1e-4be5-4f02-830d-80bc2e280a2a",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "жив\nздоров\nвсе такое",
+      "date": "2026-11-23T07:22:00.000Z",
+      "type": "post",
+      "likes": 3672,
+      "reposts": 34,
+      "views": 5892,
+      "comments": 42,
+      "image": "data/images/pt-9af57a1e-4-mx3iedxh.jpg",
+      "updatedAt": "2026-11-30T16:55:19.712Z"
     }
   ],
   "deleted": {
