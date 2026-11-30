@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T15:12:35.590Z",
+  "updatedAt": "2026-11-30T15:29:06.158Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -82,6 +82,20 @@
       "comments": 12,
       "image": "",
       "updatedAt": "2026-11-30T14:11:43.271Z"
+    },
+    {
+      "id": "39f1d5df-5ec1-4f45-8007-0780d172b450",
+      "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
+      "text": "фото отчет\nс днем матери",
+      "date": "2026-11-30T15:28:54.222Z",
+      "updatedAt": "2026-11-30T15:28:54.222Z",
+      "type": "quote",
+      "quoteOfId": "dec37e4b-062a-444c-99f9-403d1423e54c",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": ""
     }
   ],
   "deleted": {
