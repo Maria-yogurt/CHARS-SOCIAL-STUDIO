@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1ec">
+  <title>Social Studio — архив публикаций</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Social Studio">
+        <span class="brand-mark">s.</span>
+        <span><strong>social studio</strong><small>character archive</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-item active" data-view="feed"><span class="nav-icon">⌂</span> Лента</button>
+        <button class="nav-item" data-view="characters"><span class="nav-icon">♙</span> Персонажи</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-note"><span class="status-dot"></span><span>Локальное хранилище</span></div>
+        <button class="subtle-button" id="exportAllBtn">↓ Экспорт проекта</button>
+        <button class="subtle-button" id="importBtn">↑ Импорт проекта</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <p class="sidebar-foot">Ваше пространство для историй.<br>Данные хранятся в этом браузере.</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="mobile-header">
+        <a class="brand" href="#"><span class="brand-mark">s.</span><strong>social studio</strong></a>
+        <button class="icon-button" id="mobileMenuBtn" aria-label="Открыть меню">☰</button>
+      </header>
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow" id="pageEyebrow">YOUR PRIVATE TIMELINE</div>
+          <h1 id="pageTitle">Лента</h1>
+          <p id="pageDescription">Публикации, маленькие события и разговоры ваших персонажей.</p>
+        </div>
+        <button class="primary-button" id="newPostTopBtn">＋ Новая публикация</button>
+      </section>
+
+      <section class="feed-layout" id="feedView">
+        <div class="feed-column">
+          <div class="composer-card">
+            <div class="composer-top">
+              <div class="avatar avatar-placeholder" id="composerAvatar">?</div>
+              <div class="composer-prompt">
+                <strong>Что происходит?</strong>
+                <span>Напишите что-нибудь от лица персонажа</span>
+              </div>
+            </div>
+            <textarea id="quickPostText" rows="2" maxlength="1000" placeholder="Начните новую публикацию..."></textarea>
+            <div class="composer-actions">
+              <label class="attach-button" for="quickPostImage">▧ <span>Фото</span></label>
+              <input type="file" id="quickPostImage" accept="image/*" hidden>
+              <span class="attachment-name" id="quickImageName"></span>
+              <button class="primary-button small" id="quickPostBtn">Опубликовать</button>
+            </div>
+          </div>
+
+          <div class="feed-toolbar">
+            <div class="tabs">
+              <button class="tab active" data-filter="all">Все записи</button>
+              <button class="tab" data-filter="posts">Публикации</button>
+              <button class="tab" data-filter="replies">Ответы</button>
+            </div>
+            <select id="authorFilter" aria-label="Фильтр по автору"><option value="all">Все персонажи</option></select>
+          </div>
+          <div id="feedList" class="feed-list"></div>
+        </div>
+        <aside class="right-rail">
+          <div class="rail-card">
+            <div class="rail-heading"><span>ВАШИ ПЕРСОНАЖИ</span><button class="text-button" data-view="characters">Все →</button></div>
+            <div id="miniCharacters" class="mini-characters"></div>
+            <button class="outline-button full" id="addCharacterRail">＋ Добавить персонажа</button>
+          </div>
+          <div class="rail-card note-card">
+            <span class="rail-kicker">МАЛЕНЬКАЯ ПОДСКАЗКА</span>
+            <p>Создайте профиль персонажа, а затем публикуйте от его имени. Лента соберёт все записи в одном месте.</p>
+          </div>
+          <div class="rail-footer">SOCIAL STUDIO <span>·</span> PERSONAL ARCHIVE</div>
+        </aside>
+      </section>
+
+      <section id="charactersView" class="characters-view hidden">
+        <div class="characters-toolbar">
+          <div><h2>Ваши персонажи</h2><p>Профили, от имени которых можно вести публикации.</p></div>
+          <button class="primary-button" id="addCharacterBtn">＋ Создать персонажа</button>
+        </div>
+        <div id="characterGrid" class="character-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="characterModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="characterModalTitle">
+      <div class="modal-header"><div><div class="eyebrow">PROFILE SETTINGS</div><h2 id="characterModalTitle">Новый персонаж</h2></div><button class="icon-button close-modal" aria-label="Закрыть">×</button></div>
+      <form id="characterForm">
+        <input type="hidden" id="characterId">
+        <div class="profile-preview">
+          <div class="avatar avatar-large avatar-placeholder" id="avatarPreview">?</div>
+          <div><strong>Аватар профиля</strong><p>Квадратное изображение будет аккуратно обрезано.</p><label class="text-button upload-link" for="avatarInput">Загрузить изображение</label><input type="file" id="avatarInput" accept="image/*" hidden></div>
+        </div>
+        <div class="form-grid">
+          <label>Отображаемое имя<input id="characterName" maxlength="50" required placeholder="Например, Александр"></label>
+          <label>Имя пользователя<input id="characterHandle" maxlength="30" placeholder="@username"></label>
+          <label class="span-two">Описание профиля<textarea id="characterBio" rows="3" maxlength="180" placeholder="Пара слов о персонаже..."></textarea></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="outline-button close-modal">Отмена</button><button type="submit" class="primary-button">Сохранить профиль</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="postModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+      <div class="modal-header"><div><div class="eyebrow">NEW UPDATE</div><h2 id="postModalTitle">Новая публикация</h2></div><button class="icon-button close-modal" aria-label="Закрыть">×</button></div>
+      <form id="postForm">
+        <input type="hidden" id="postId">
+        <label>Автор<select id="postAuthor" required></select></label>
+        <label>Текст публикации<textarea id="postText" rows="5" maxlength="1000" placeholder="О чём думает персонаж?" required></textarea></label>
+        <div class="form-grid">
+          <label>Дата и время<input id="postDate" type="datetime-local"></label>
+          <label>Тип записи<select id="postType"><option value="post">Публикация</option><option value="reply">Ответ</option></select></label>
+          <label>Лайки<input id="postLikes" type="number" min="0" value="0"></label>
+          <label>Репосты<input id="postReposts" type="number" min="0" value="0"></label>
+          <label>Просмотры<input id="postViews" type="number" min="0" value="0"></label>
+          <label>Ответы<input id="postComments" type="number" min="0" value="0"></label>
+        </div>
+        <label class="file-drop">▧ <span id="postImageLabel">Прикрепить изображение</span><input type="file" id="postImage" accept="image/*" hidden></label>
+        <div class="modal-actions"><button type="button" class="outline-button close-modal">Отмена</button><button type="submit" class="primary-button">Сохранить публикацию</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
