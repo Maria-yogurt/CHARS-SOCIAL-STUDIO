@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Social Studio</title>
+  <title>Social Studio — архив публикаций</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -36,20 +36,20 @@
         <div class="sync-panel">
           <div class="storage-note">
             <span class="status-dot" id="syncStatusDot"></span>
-            <span id="syncStatusText">Локальное хранилище</span>
+            <span id="syncStatusText">Режим просмотра</span>
           </div>
-          <div class="author-pill" id="currentOwnerBadge">Автор: не задан</div>
+          <div class="author-pill" id="currentOwnerBadge">Только чтение (без входа)</div>
           <div class="sync-buttons">
             <button class="primary-button small full hidden" id="syncNowBtn">↑ Сохранить в GitHub</button>
             <div class="sync-row-actions">
               <button class="subtle-button" id="refreshRemoteBtn">↻ Обновить</button>
-              <button class="subtle-button" id="openSyncModalBtn">⚙ Доступ / GitHub</button>
+              <button class="subtle-button" id="openSyncModalBtn">🔑 Вход / GitHub</button>
             </div>
           </div>
         </div>
 
         <button class="subtle-button" id="exportAllBtn">↓ Экспорт JSON</button>
-        <button class="subtle-button" id="importBtn">↑ Импорт JSON</button>
+        <button class="subtle-button hidden" id="importBtn">↑ Импорт JSON</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <p class="sidebar-foot">Ваше пространство для историй.<br>Читают все, пишут авторы с ключом.</p>
       </div>
@@ -77,12 +77,13 @@
           <h1 id="pageTitle">Лента</h1>
           <p id="pageDescription">Публикации, ветки, ретвиты и разговоры ваших персонажей.</p>
         </div>
-        <button class="primary-button" id="newPostTopBtn">＋ Новая публикация</button>
+        <button class="primary-button hidden" id="newPostTopBtn">＋ Новая публикация</button>
       </section>
 
+      <!-- Лента -->
       <section class="feed-layout" id="feedView">
         <div class="feed-column">
-          <div class="composer-card">
+          <div class="composer-card hidden" id="composerCard">
             <div class="composer-top">
               <div class="avatar avatar-placeholder" id="composerAvatar">?</div>
               <div class="composer-prompt">
@@ -105,9 +106,9 @@
 
           <div class="feed-toolbar">
             <div class="tabs">
-              <button class="tab active" data-filter="all">Все записи</button>
-              <button class="tab" data-filter="posts">Посты и треды</button>
-              <button class="tab" data-filter="replies">Ответы</button>
+              <button class="tab active" data-filter="all">Лента</button>
+              <button class="tab" data-filter="posts">Только посты</button>
+              <button class="tab" data-filter="replies">Все ответы</button>
             </div>
             <select id="authorFilter" aria-label="Фильтр по автору"><option value="all">Все персонажи</option></select>
           </div>
@@ -118,16 +119,47 @@
           <div class="rail-card">
             <div class="rail-heading"><span>ПЕРСОНАЖИ</span><button class="text-button" data-view="characters">Все →</button></div>
             <div id="miniCharacters" class="mini-characters"></div>
-            <button class="outline-button full" id="addCharacterRail">＋ Добавить персонажа</button>
+            <button class="outline-button full hidden" id="addCharacterRail">＋ Добавить персонажа</button>
           </div>
           <div class="rail-card note-card">
-            <span class="rail-kicker">ВЕТКИ И РЕТВИТЫ</span>
-            <p>Нажимайте на облачко ответа или стрелки ретвита прямо под постом, чтобы собирать целые ветки диалогов, ретвиты и цитаты!</p>
+            <span class="rail-kicker">ПОДСКАЗКА</span>
+            <p>Нажмите на любой пост, чтобы открыть его полностью и прочитать все комментарии. А без токена сайт работает в режиме просмотра.</p>
           </div>
           <div class="rail-footer">SOCIAL STUDIO <span>·</span> PERSONAL ARCHIVE</div>
         </aside>
       </section>
 
+      <!-- Просмотр одного поста и комментариев под ним -->
+      <section id="postDetailView" class="post-detail-view hidden">
+        <div class="detail-topbar">
+          <button class="text-button" id="detailBackBtn">← Назад</button>
+          <span>Публикация и комментарии</span>
+        </div>
+        <div id="detailThreadList" class="feed-list"></div>
+        <div id="detailReplyBox" class="detail-reply-box hidden">
+          <div class="composer-top">
+            <div class="avatar avatar-placeholder" id="detailReplyAvatar">?</div>
+            <div class="composer-prompt">
+              <strong>Ответить на публикацию</strong>
+              <div class="composer-author-row">
+                <span>От лица:</span>
+                <select id="detailReplyAuthor" aria-label="Автор ответа"></select>
+              </div>
+            </div>
+          </div>
+          <textarea id="detailReplyText" rows="2" maxlength="1000" placeholder="Напишите ответ..."></textarea>
+          <div class="composer-actions">
+            <label class="attach-button" for="detailReplyImage">▧ <span>Фото</span></label>
+            <input type="file" id="detailReplyImage" accept="image/*" hidden>
+            <span class="attachment-name" id="detailReplyImageName"></span>
+            <button type="button" class="text-button hidden" id="detailClearReplyImage">Убрать</button>
+            <button class="primary-button small" id="detailReplySubmitBtn">Ответить</button>
+          </div>
+        </div>
+        <div id="detailCommentsList" class="feed-list"></div>
+      </section>
+
+      <!-- Профиль персонажа -->
       <section id="profileView" class="profile-view hidden">
         <div class="profile-topbar">
           <button class="text-button" id="profileBackBtn">← Назад</button>
@@ -137,8 +169,8 @@
         <div class="profile-main-head">
           <div id="profileAvatar" class="profile-avatar-slot"></div>
           <div class="profile-head-actions">
-            <button class="outline-button" id="profileEditBtn">Изменить профиль</button>
-            <button class="primary-button" id="profileWriteBtn">＋ Написать</button>
+            <button class="outline-button hidden" id="profileEditBtn">Изменить профиль</button>
+            <button class="primary-button hidden" id="profileWriteBtn">＋ Написать</button>
           </div>
         </div>
         <div class="profile-identity">
@@ -152,20 +184,21 @@
           </div>
         </div>
         <div class="profile-tabs">
-          <button class="active" data-profile-filter="all">Публикации и ответы</button>
-          <button data-profile-filter="posts">Публикации</button>
+          <button class="active" data-profile-filter="all">Публикации</button>
+          <button data-profile-filter="posts">Только посты</button>
           <button data-profile-filter="replies">Ответы</button>
         </div>
         <div id="profileFeed" class="feed-list"></div>
       </section>
 
+      <!-- Персонажи -->
       <section id="charactersView" class="characters-view hidden">
         <div class="characters-toolbar">
           <div>
             <h2>Персонажи</h2>
             <p>Профили, от имени которых ведутся публикации.</p>
           </div>
-          <button class="primary-button" id="addCharacterBtn">＋ Создать персонажа</button>
+          <button class="primary-button hidden" id="addCharacterBtn">＋ Создать персонажа</button>
         </div>
         <div class="char-filter-tabs">
           <button class="char-filter-btn active" data-char-filter="all">Все</button>
@@ -317,13 +350,13 @@
   <div class="modal-backdrop hidden" id="syncModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
       <div class="modal-header">
-        <div><div class="eyebrow">SYNC & AUTHOR</div><h2 id="syncModalTitle">Ваш профиль и GitHub</h2></div>
+        <div><div class="eyebrow">SYNC & AUTHOR</div><h2 id="syncModalTitle">Вход для автора и GitHub</h2></div>
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <form id="syncForm">
         <label>Ваше имя (автор персонажей)
           <input id="authorNameInput" maxlength="30" placeholder="Например, Маша или Катя">
-          <small class="field-hint">Указывается на созданных вами персонажах, чтобы не путать наборы.</small>
+          <small class="field-hint">Обязательно при входе с токеном — закрепляет созданных вами персонажей за вами.</small>
         </label>
         <div class="locked-repo-box">
           <div class="form-grid">
@@ -337,21 +370,27 @@
         </div>
         <label>GitHub Fine-grained Token (хранится только в этом браузере)
           <input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_...">
-          <small class="field-hint">Нужен только для сохранения изменений в репозиторий. Без токена сайт работает на чтение + локально.</small>
+          <small class="field-hint">Без токена сайт работает только на чтение. С токеном и именем открывается редактирование.</small>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="autoSyncInput">
           <span>Автоматически сохранять в GitHub через ~8 сек после изменений</span>
         </label>
         <div class="modal-actions modal-actions-split">
-          <button type="button" class="outline-button danger-button" id="clearTokenBtn">Сбросить токен</button>
+          <button type="button" class="outline-button danger-button" id="clearTokenBtn">Выйти (только чтение)</button>
           <div class="modal-actions-right">
             <button type="button" class="outline-button" id="testSyncBtn">Проверить</button>
-            <button type="submit" class="primary-button">Сохранить настройки</button>
+            <button type="submit" class="primary-button">Сохранить</button>
           </div>
         </div>
       </form>
     </section>
+  </div>
+
+  <!-- Лайтбокс для просмотра фото целиком -->
+  <div class="modal-backdrop hidden lightbox" id="lightboxModal">
+    <button class="lightbox-close" id="lightboxCloseBtn" aria-label="Закрыть фото">×</button>
+    <img id="lightboxImg" alt="Просмотр изображения">
   </div>
 
   <div class="toast" id="toast" role="status"></div>
