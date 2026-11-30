@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T14:11:18.943Z",
+  "updatedAt": "2026-11-30T14:11:53.449Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -43,6 +43,20 @@
       "comments": 33,
       "image": "data/images/pt-dec37e4b-0-mx3bbr6u.jpg",
       "updatedAt": "2026-11-30T13:44:43.006Z"
+    },
+    {
+      "id": "7c065e69-f294-40d1-be9a-0d3bcbc55364",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "Ухты!",
+      "date": "2026-11-30T14:11:00.000Z",
+      "type": "reply",
+      "replyToId": "dec37e4b-062a-444c-99f9-403d1423e54c",
+      "likes": 22,
+      "reposts": 2,
+      "views": 3434,
+      "comments": 12,
+      "image": "",
+      "updatedAt": "2026-11-30T14:11:43.271Z"
     }
   ],
   "deleted": {
