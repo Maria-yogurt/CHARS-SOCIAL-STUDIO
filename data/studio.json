@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T15:53:39.735Z",
+  "updatedAt": "2026-11-30T15:57:42.288Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -115,6 +115,19 @@
       "views": 3852,
       "comments": 25,
       "image": "data/images/pt-39f1d5df-5-mx3fclhx.jpg"
+    },
+    {
+      "id": "6091cb88-6b59-4451-81f9-76b0dfbfdbc8",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "придурок на @b0ardpsych0",
+      "date": "2026-11-30T15:57:30.205Z",
+      "updatedAt": "2026-11-30T15:57:30.205Z",
+      "type": "post",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": "data/images/pt-6091cb88-6-mx3gc12z.jpg"
     }
   ],
   "deleted": {
