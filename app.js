@@ -820,3 +820,633 @@ async function savePost(e) {
     text: $("postText").value.trim(),
     date: new Date($("postDate").value || Date.now()).toISOString(),
     type: $("postType").value,
+    likes: Math.max(0, Number($("postLikes").value) || 0),
+    reposts: Math.max(0, Number($("postReposts").value) || 0),
+    views: Math.max(0, Number($("postViews").value) || 0),
+    comments: Math.max(0, Number($("postComments").value) || 0),
+    image: postImage,
+    updatedAt: new Date().toISOString()
+  };
+  if (!data.text) {
+    showToast("Добавьте текст публикации.");
+    return;
+  }
+  if (id) state.posts = state.posts.map((p) => (p.id === id ? data : p));
+  else state.posts.push(data);
+  await markChanged();
+  $("postModal").classList.add("hidden");
+  render();
+  showToast(id ? "Публикация обновлена" : "Опубликовано");
+}
+
+async function quickPublish() {
+  const editable = myCharacters();
+  if (!editable.length) {
+    showToast("Сначала создайте персонажа.");
+    openCharacterModal();
+    return;
+  }
+  const authorId = $("quickAuthorSelect").value || editable[0].id;
+  const text = $("quickPostText").value.trim();
+  if (!text) {
+    showToast("Напишите текст публикации.");
+    return;
+  }
+  const now = new Date().toISOString();
+  state.posts.push({
+    id: uid(),
+    authorId,
+    text,
+    date: now,
+    updatedAt: now,
+    type: "post",
+    likes: 0,
+    reposts: 0,
+    views: 0,
+    comments: 0,
+    image: quickImage
+  });
+  $("quickPostText").value = "";
+  quickImage = "";
+  $("quickImageName").textContent = "";
+  $("quickClearImage").classList.add("hidden");
+  await markChanged();
+  render();
+  showToast("Публикация добавлена в ленту");
+}
+
+async function deletePost(id) {
+  const p = state.posts.find((x) => x.id === id);
+  if (!p || !canEditCharacter(personById(p.authorId))) return;
+  if (!confirm("Удалить эту публикацию?")) return;
+  state.posts = state.posts.filter((x) => x.id !== id);
+  state.deleted.posts.push({ id, deletedAt: new Date().toISOString() });
+  await markChanged();
+  render();
+  showToast("Публикация удалена");
+}
+
+async function deleteCharacter(id) {
+  const c = personById(id);
+  if (!c || !canEditCharacter(c)) return;
+  if (!confirm(`Удалить персонажа «${c.name}»? Его публикации тоже будут удалены.`)) return;
+  const now = new Date().toISOString();
+  const removedPostIds = state.posts.filter((p) => p.authorId === id).map((p) => p.id);
+  state.characters = state.characters.filter((x) => x.id !== id);
+  state.posts = state.posts.filter((p) => p.authorId !== id);
+  state.deleted.characters.push({ id, deletedAt: now });
+  removedPostIds.forEach((pid) => state.deleted.posts.push({ id: pid, deletedAt: now }));
+  await markChanged();
+  $("characterModal").classList.add("hidden");
+  if (activeProfileId === id) setView("characters");
+  render();
+  showToast("Персонаж удалён");
+}
+
+/* ---------- PNG Export Modal + Multi-style Canvas ---------- */
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function loadImgForCanvas(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const actual = displayImgSrc(src);
+    const attempt = (url, allowFallback) => {
+      const img = new Image();
+      if (!url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        if (allowFallback && src.startsWith("data/")) {
+          attempt(rawGithubUrl(src) + "?t=" + Date.now(), false);
+        } else {
+          resolve(null);
+        }
+      };
+      img.src = url;
+    };
+    attempt(actual, true);
+  });
+}
+
+const EXPORT_PALETTES = {
+  "twitter-light": {
+    outerBg: "#f7f9fa",
+    cardBg: "#ffffff",
+    cardBorder: "#eff3f4",
+    ink: "#0f1419",
+    muted: "#536471",
+    accent: "#1d9bf0",
+    pillBg: "#e8f5fd",
+    line: "#eff3f4",
+    avatarBg: "#e8f5fd",
+    avatarInk: "#1d9bf0",
+    font: "Arial, sans-serif",
+    radius: 16
+  },
+  "twitter-dim": {
+    outerBg: "#10171e",
+    cardBg: "#15202b",
+    cardBorder: "#38444d",
+    ink: "#f7f9f9",
+    muted: "#8b98a5",
+    accent: "#1d9bf0",
+    pillBg: "rgba(29, 155, 240, 0.16)",
+    line: "#38444d",
+    avatarBg: "#1e2732",
+    avatarInk: "#1d9bf0",
+    font: "Arial, sans-serif",
+    radius: 16
+  },
+  "studio-beige": {
+    outerBg: "#f4f1ec",
+    cardBg: "#fffdfa",
+    cardBorder: "#e9e5dd",
+    ink: "#282925",
+    muted: "#898980",
+    accent: "#8d5d67",
+    pillBg: "#f1e7e8",
+    line: "#e9e5dd",
+    avatarBg: "#e7e1d9",
+    avatarInk: "#837c72",
+    font: "Arial, sans-serif",
+    radius: 22
+  }
+};
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+}
+
+function wrapText(ctx, text, maxWidth, font) {
+  ctx.font = font;
+  const result = [];
+  for (const paragraph of String(text).split("\n")) {
+    if (!paragraph) {
+      result.push("");
+      continue;
+    }
+    const words = paragraph.split(/\s+/);
+    let line = "";
+    for (const word of words) {
+      if (ctx.measureText(word).width > maxWidth) {
+        if (line) {
+          result.push(line);
+          line = "";
+        }
+        let chunk = "";
+        for (const ch of word) {
+          if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+            result.push(chunk);
+            chunk = ch;
+          } else {
+            chunk += ch;
+          }
+        }
+        line = chunk;
+      } else {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          result.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+    }
+    result.push(line);
+  }
+  return result;
+}
+
+async function renderPostToBlob(id, styleKey) {
+  const p = state.posts.find((x) => x.id === id);
+  if (!p) return null;
+  const c = personById(p.authorId) || { name: "Unknown", handle: "user" };
+  const pal = EXPORT_PALETTES[styleKey] || EXPORT_PALETTES["twitter-light"];
+
+  const width = 900;
+  const outerPad = 28;
+  const innerPad = 56;
+  const contentW = width - innerPad * 2;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const textFont = `25px ${pal.font}`;
+  const lines = wrapText(ctx, p.text, contentW, textFont);
+  const image = p.image ? await loadImgForCanvas(p.image) : null;
+  const avatar = c.avatar ? await loadImgForCanvas(c.avatar) : null;
+
+  const isReply = p.type === "reply";
+  const lineH = 38;
+  const textHeight = Math.max(1, lines.length) * lineH;
+  const imgHeight = image ? Math.min(480, Math.round(image.height * (contentW / image.width))) : 0;
+
+  const headerH = 74;
+  const replyBadgeH = isReply ? 36 : 12;
+  const imgBlockH = image ? imgHeight + 24 : 0;
+  const footerH = 104;
+  const height = innerPad + headerH + replyBadgeH + textHeight + imgBlockH + footerH + outerPad;
+
+  canvas.width = width;
+  canvas.height = height;
+
+  // Фон
+  ctx.fillStyle = pal.outerBg;
+  ctx.fillRect(0, 0, width, height);
+
+  // Карточка
+  drawRoundRect(ctx, outerPad, outerPad, width - outerPad * 2, height - outerPad * 2, pal.radius);
+  ctx.fillStyle = pal.cardBg;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = pal.cardBorder;
+  ctx.stroke();
+
+  // Аватар
+  const avX = innerPad + 28;
+  const avY = innerPad + 28;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avX, avY, 28, 0, Math.PI * 2);
+  ctx.fillStyle = pal.avatarBg;
+  ctx.fill();
+  ctx.clip();
+  if (avatar) {
+    const scale = Math.max(56 / avatar.width, 56 / avatar.height);
+    const dw = avatar.width * scale;
+    const dh = avatar.height * scale;
+    ctx.drawImage(avatar, avX - dw / 2, avY - dh / 2, dw, dh);
+  } else {
+    ctx.fillStyle = pal.avatarInk;
+    ctx.font = `bold 20px ${pal.font}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initials(c.name), avX, avY + 1);
+  }
+  ctx.restore();
+
+  // Имя и @ник
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = pal.ink;
+  ctx.font = `bold 22px ${pal.font}`;
+  ctx.fillText(c.name, innerPad + 72, innerPad + 23);
+
+  ctx.fillStyle = pal.muted;
+  ctx.font = `17px ${pal.font}`;
+  ctx.fillText(handleValue(c.handle), innerPad + 72, innerPad + 49);
+
+  // Метка ответа (если ответ)
+  let y = innerPad + headerH;
+  if (isReply) {
+    drawRoundRect(ctx, innerPad, y - 4, 82, 24, 999);
+    ctx.fillStyle = pal.pillBg;
+    ctx.fill();
+    ctx.fillStyle = pal.accent;
+    ctx.font = `bold 12px ${pal.font}`;
+    ctx.fillText("ОТВЕТ", innerPad + 16, y + 12);
+    y += 36;
+  } else {
+    y += 12;
+  }
+
+  // Текст поста
+  ctx.fillStyle = pal.ink;
+  ctx.font = textFont;
+  for (const line of lines) {
+    ctx.fillText(line, innerPad, y + 24);
+    y += lineH;
+  }
+
+  // Картинка поста
+  if (image) {
+    const imgY = y + 14;
+    ctx.save();
+    drawRoundRect(ctx, innerPad, imgY, contentW, imgHeight, 16);
+    ctx.clip();
+    const scale = Math.max(contentW / image.width, imgHeight / image.height);
+    const dw = image.width * scale;
+    const dh = image.height * scale;
+    ctx.drawImage(image, innerPad + (contentW - dw) / 2, imgY + (imgHeight - dh) / 2, dw, dh);
+    ctx.restore();
+
+    drawRoundRect(ctx, innerPad, imgY, contentW, imgHeight, 16);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = pal.cardBorder;
+    ctx.stroke();
+    y = imgY + imgHeight + 10;
+  }
+
+  // Дата и разделитель
+  ctx.fillStyle = pal.muted;
+  ctx.font = `16px ${pal.font}`;
+  ctx.fillText(formatDate(p.date), innerPad, y + 26);
+
+  ctx.strokeStyle = pal.line;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(innerPad, y + 42);
+  ctx.lineTo(width - innerPad, y + 42);
+  ctx.stroke();
+
+  // Статистика
+  ctx.fillStyle = pal.muted;
+  ctx.font = `17px ${pal.font}`;
+  ctx.fillText(
+    `♡ ${Number(p.likes) || 0}     ↻ ${Number(p.reposts) || 0}     ▢ ${Number(p.comments) || 0}     ◉ ${Number(p.views) || 0}`,
+    innerPad,
+    y + 76
+  );
+
+  return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+async function refreshExportPreview() {
+  if (!exportPostId) return;
+  document.querySelectorAll("[data-export-style]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.exportStyle === exportStyle);
+  });
+  const blob = await renderPostToBlob(exportPostId, exportStyle);
+  if (!blob) return;
+  exportBlob = blob;
+  if (exportPreviewUrl) URL.revokeObjectURL(exportPreviewUrl);
+  exportPreviewUrl = URL.createObjectURL(blob);
+  $("exportPreviewImg").src = exportPreviewUrl;
+}
+
+async function openExportModal(id) {
+  exportPostId = id;
+  exportStyle = getTheme() === "dim" ? "twitter-dim" : "twitter-light";
+  $("exportPreviewImg").removeAttribute("src");
+  $("exportModal").classList.remove("hidden");
+  await refreshExportPreview();
+}
+
+/* ---------- Sync Modal ---------- */
+function openSyncModal() {
+  $("authorNameInput").value = settings.authorName || "";
+  $("ghOwnerInput").value = settings.ghOwner || "Maria-yogurt";
+  $("ghRepoInput").value = settings.ghRepo || "CHARS-SOCIAL-STUDIO";
+  $("ghBranchInput").value = settings.ghBranch || "main";
+  $("ghTokenInput").value = settings.ghToken || "";
+  $("autoSyncInput").checked = !!settings.autoSync;
+  $("syncModal").classList.remove("hidden");
+}
+
+async function saveSyncForm(e) {
+  e.preventDefault();
+  settings.authorName = $("authorNameInput").value.trim();
+  settings.ghOwner = $("ghOwnerInput").value.trim() || "Maria-yogurt";
+  settings.ghRepo = $("ghRepoInput").value.trim() || "CHARS-SOCIAL-STUDIO";
+  settings.ghBranch = $("ghBranchInput").value.trim() || "main";
+  settings.ghToken = $("ghTokenInput").value.trim();
+  settings.autoSync = $("autoSyncInput").checked;
+  saveSettings();
+  $("syncModal").classList.add("hidden");
+  render();
+  showToast("Настройки сохранены");
+}
+
+async function testSyncConnection() {
+  const owner = $("ghOwnerInput").value.trim() || settings.ghOwner;
+  const repo = $("ghRepoInput").value.trim() || settings.ghRepo;
+  const token = $("ghTokenInput").value.trim();
+  try {
+    const headers = { Accept: "application/vnd.github+json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers, cache: "no-store" });
+    if (!res.ok) throw new Error(`Код ${res.status}`);
+    const data = await res.json();
+    const canPush = data.permissions?.push;
+    if (token && canPush) showToast("Подключение OK! Есть права на запись.");
+    else if (token) showToast("Репозиторий найден, но у токена нет прав Contents Write.");
+    else showToast("Репозиторий доступен только для чтения (нет токена).");
+  } catch (e) {
+    showToast("Проверка не удалась: " + e.message);
+  }
+}
+
+/* ---------- Backup JSON ---------- */
+async function exportProject() {
+  await persistLocal();
+  downloadBlob(
+    new Blob([JSON.stringify({ app: "Social Studio", version: 2, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" }),
+    "social-studio-backup.json"
+  );
+  showToast("Резервная копия подготовлена");
+}
+
+async function importProject(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.characters) || !Array.isArray(data.posts)) throw new Error("Неверный формат файла");
+    if (!confirm("Импорт заменит текущие локальные данные. Продолжить?")) return;
+    state = normalizeState(data);
+    await markChanged();
+    render();
+    showToast("Проект импортирован");
+  } catch (e) {
+    showToast("Не удалось импортировать файл: " + e.message);
+  }
+}
+
+/* ---------- Events ---------- */
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+$("mobileThemeBtn").onclick = () => applyTheme(getTheme() === "dim" ? "light" : "dim");
+
+document.querySelectorAll(".close-modal").forEach((b) => b.addEventListener("click", () => b.closest(".modal-backdrop").classList.add("hidden")));
+["characterModal", "postModal", "exportModal", "syncModal"].forEach((id) =>
+  $(id).addEventListener("click", (e) => {
+    if (e.target.id === id) e.target.classList.add("hidden");
+  })
+);
+
+$("newPostTopBtn").onclick = () => openPostModal(null, currentView === "profile" ? activeProfileId : null);
+$("addCharacterBtn").onclick = () => openCharacterModal();
+$("addCharacterRail").onclick = () => openCharacterModal();
+$("quickPostBtn").onclick = quickPublish;
+$("quickAuthorSelect").addEventListener("change", updateQuickComposerAvatar);
+
+$("characterForm").addEventListener("submit", saveCharacter);
+$("postForm").addEventListener("submit", savePost);
+$("syncForm").addEventListener("submit", saveSyncForm);
+
+$("characterName").addEventListener("input", updateAvatarPreview);
+$("deleteCharacterModalBtn").onclick = () => deleteCharacter($("characterId").value);
+
+$("avatarInput").addEventListener("change", async (e) => {
+  try {
+    characterAvatar = await resizeImageFile(e.target.files[0], 512, 512, 0.88);
+    updateAvatarPreview();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+$("clearAvatarBtn").onclick = () => {
+  characterAvatar = "";
+  $("avatarInput").value = "";
+  updateAvatarPreview();
+};
+
+$("bannerInput").addEventListener("change", async (e) => {
+  try {
+    characterBanner = await resizeImageFile(e.target.files[0], 1500, 600, 0.85);
+    updateBannerPreview();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+$("clearBannerBtn").onclick = () => {
+  characterBanner = "";
+  $("bannerInput").value = "";
+  updateBannerPreview();
+};
+
+$("postImage").addEventListener("change", async (e) => {
+  try {
+    postImage = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
+    updatePostImageUI();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+$("clearPostImageBtn").onclick = () => {
+  postImage = "";
+  $("postImage").value = "";
+  updatePostImageUI();
+};
+
+$("quickPostImage").addEventListener("change", async (e) => {
+  try {
+    quickImage = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
+    $("quickImageName").textContent = e.target.files[0]?.name || "";
+    $("quickClearImage").classList.toggle("hidden", !quickImage);
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+$("quickClearImage").onclick = () => {
+  quickImage = "";
+  $("quickPostImage").value = "";
+  $("quickImageName").textContent = "";
+  $("quickClearImage").classList.add("hidden");
+};
+
+$("profileBackBtn").onclick = () => setView("feed");
+$("profileEditBtn").onclick = () => openCharacterModal(activeProfileId);
+$("profileWriteBtn").onclick = () => openPostModal(null, activeProfileId);
+$("profileView").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-profile-filter]");
+  if (!b) return;
+  activeProfileFilter = b.dataset.profileFilter;
+  document.querySelectorAll("[data-profile-filter]").forEach((x) => x.classList.toggle("active", x === b));
+  renderProfile();
+});
+
+$("authorFilter").addEventListener("change", renderFeed);
+document.querySelectorAll(".tab").forEach((b) =>
+  b.addEventListener("click", () => {
+    activeFilter = b.dataset.filter;
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
+    renderFeed();
+  })
+);
+document.querySelectorAll("[data-char-filter]").forEach((b) =>
+  b.addEventListener("click", () => {
+    activeCharFilter = b.dataset.charFilter;
+    document.querySelectorAll("[data-char-filter]").forEach((x) => x.classList.toggle("active", x === b));
+    renderCharacters();
+  })
+);
+
+function handlePostActions(e) {
+  const edit = e.target.closest("[data-edit-post]");
+  if (edit) openPostModal(edit.dataset.editPost);
+  const del = e.target.closest("[data-delete-post]");
+  if (del) deletePost(del.dataset.deletePost);
+  const exp = e.target.closest("[data-export-post]");
+  if (exp) openExportModal(exp.dataset.exportPost);
+}
+$("feedList").addEventListener("click", (e) => {
+  const profile = e.target.closest("[data-open-profile]");
+  if (profile) {
+    openProfile(profile.dataset.openProfile);
+    return;
+  }
+  handlePostActions(e);
+});
+$("profileFeed").addEventListener("click", handlePostActions);
+$("miniCharacters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open-profile]");
+  if (b) openProfile(b.dataset.openProfile);
+});
+$("characterGrid").addEventListener("click", (e) => {
+  const profile = e.target.closest("[data-open-profile]");
+  if (profile) {
+    openProfile(profile.dataset.openProfile);
+    return;
+  }
+  const edit = e.target.closest("[data-edit-character]");
+  if (edit) openCharacterModal(edit.dataset.editCharacter);
+  const write = e.target.closest("[data-write-character]");
+  if (write) openPostModal(null, write.dataset.writeCharacter);
+});
+
+$("exportModal").addEventListener("click", async (e) => {
+  const pill = e.target.closest("[data-export-style]");
+  if (!pill) return;
+  exportStyle = pill.dataset.exportStyle;
+  await refreshExportPreview();
+});
+$("exportDownloadBtn").onclick = () => {
+  if (!exportBlob || !exportPostId) return;
+  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
+  showToast("Скриншот скачан!");
+};
+
+$("openSyncModalBtn").onclick = openSyncModal;
+$("syncNowBtn").onclick = () => pushToGitHub();
+$("refreshRemoteBtn").onclick = () => pullFromGitHub();
+$("testSyncBtn").onclick = testSyncConnection;
+$("clearTokenBtn").onclick = () => {
+  settings.ghToken = "";
+  $("ghTokenInput").value = "";
+  saveSettings();
+  showToast("Токен удалён из браузера");
+};
+
+$("exportAllBtn").onclick = exportProject;
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").addEventListener("change", (e) => {
+  if (e.target.files[0]) importProject(e.target.files[0]);
+  e.target.value = "";
+});
+$("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
+
+/* ---------- Init ---------- */
+(async () => {
+  applyTheme(getTheme());
+  loadSettings();
+  updateSyncUI();
+  await loadLocalState();
+  render();
+  setView("feed");
+  await pullFromGitHub({ silent: true });
+})();
