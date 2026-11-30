@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T18:13:42.922Z",
+  "updatedAt": "2026-11-30T18:14:15.508Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -735,6 +735,19 @@
       "comments": 75,
       "image": "data/images/pt-7009b6d3-7-mx3l2maq.jpg",
       "updatedAt": "2026-11-30T18:10:09.320Z"
+    },
+    {
+      "id": "a998a677-3981-4e22-9b3d-92af3138db31",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "",
+      "date": "2026-11-30T18:14:05.432Z",
+      "updatedAt": "2026-11-30T18:14:05.432Z",
+      "type": "repost",
+      "repostOfId": "47ac56bd-9dd9-4d02-bcc0-80f96ff75197",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0
     }
   ],
   "deleted": {
