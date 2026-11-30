@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T18:03:03.231Z",
+  "updatedAt": "2026-11-30T18:06:23.769Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -32,11 +32,12 @@
       "following": 11,
       "shared": false,
       "owner": "Машаш!",
-      "updatedAt": "2026-11-30T15:11:36.119Z",
+      "updatedAt": "2026-11-30T18:06:13.240Z",
       "followingIds": [
         "f696e8bb-e79c-4745-a013-825d3b810379",
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78"
-      ]
+      ],
+      "pinnedPostId": "220d62cb-7b30-47c4-b84c-a443238e3d10"
     },
     {
       "id": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
@@ -721,6 +722,19 @@
       "views": 865,
       "comments": 22,
       "image": ""
+    },
+    {
+      "id": "220d62cb-7b30-47c4-b84c-a443238e3d10",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "!pinned post! \n\nLet's get to know each other! <⁠(⁠￣⁠︶⁠￣⁠)⁠>\n\nPlease forgive my poor Russian... I'm trying my best...!! \n \nМеня зовут Аканэ!! Сейчас я учусь в НСК на театральном направлении!! \nтак же вы можете найти мои аккаунты в tiktok Instagram и YouTube!! под таким же юзернеймом что и здесь!!! \n\nприятного познакомиться!",
+      "date": "2026-08-31T18:05:00.000Z",
+      "type": "post",
+      "likes": 6983,
+      "reposts": 55,
+      "views": 9856,
+      "comments": 76,
+      "image": "",
+      "updatedAt": "2026-11-30T18:06:13.240Z"
     }
   ],
   "deleted": {
