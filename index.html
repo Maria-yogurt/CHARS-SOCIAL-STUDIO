@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Social Studio — архив публикаций</title>
+  <title>Social Studio</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,8 +27,8 @@
       <div class="sidebar-block">
         <div class="sidebar-label">ТЕМА ИНТЕРФЕЙСА</div>
         <div class="theme-switch" role="group" aria-label="Выбор темы">
-          <button type="button" class="theme-btn active" id="themeLightBtn" data-set-theme="light">☀ Белая</button>
-          <button type="button" class="theme-btn" id="themeDimBtn" data-set-theme="dim">☾ Сумерки</button>
+          <button type="button" class="theme-btn active" id="themeLightBtn" data-set-theme="light">Светлая</button>
+          <button type="button" class="theme-btn" id="themeDimBtn" data-set-theme="dim">Темная</button>
         </div>
       </div>
 
@@ -38,21 +38,21 @@
             <span class="status-dot" id="syncStatusDot"></span>
             <span id="syncStatusText">Режим просмотра</span>
           </div>
-          <div class="author-pill" id="currentOwnerBadge">Только чтение (без входа)</div>
+          <div class="author-pill" id="currentOwnerBadge">Чтение</div>
           <div class="sync-buttons">
-            <button class="primary-button small full hidden" id="syncNowBtn">↑ Сохранить в GitHub</button>
+            <button class="primary-button small full hidden" id="syncNowBtn">Сохранить в GitHub</button>
             <div class="sync-row-actions">
               <button class="subtle-button" id="refreshRemoteBtn">↻ Обновить</button>
-              <button class="subtle-button" id="openSyncModalBtn">🔑 Вход / GitHub</button>
+              <button class="subtle-button" id="openSyncModalBtn">Вход / GitHub</button>
             </div>
           </div>
         </div>
 
-        <button class="subtle-button" id="sidebarHelpBtn">ⓘ Памятка по сайту</button>
-        <button class="subtle-button" id="exportAllBtn">↓ Экспорт JSON</button>
-        <button class="subtle-button hidden" id="importBtn">↑ Импорт JSON</button>
+        <button class="subtle-button" id="sidebarHelpBtn"> ℹ︎ Памятка по сайту</button>
+        <button class="subtle-button" id="exportAllBtn"> ↿ Экспорт JSON</button>
+        <button class="subtle-button hidden" id="importBtn"> ⇂ Импорт JSON</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
-        <p class="sidebar-foot">Ваше пространство для историй.<br>Читают все, пишут авторы с ключом.</p>
+        <p class="sidebar-foot">Социальная сеть для персонажей.<br>Читают все, пишут авторизованные авторы.</p>
       </div>
     </aside>
 
@@ -129,16 +129,16 @@
               <p>Нажмите на любой пост, чтобы открыть его полностью и увидеть ответы под ним. Авторы могут отвечать прямо внутри ветки.</p>
             </div>
             <div class="guide-block">
-              <strong>Как публиковать свои записи</strong>
+              <strong>Как публиковать свои записи будучи автором?</strong>
               <p>Откройте «🔑 Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
             </div>
             <div class="guide-block">
-              <strong>Доступ с разных устройств</strong>
+              <strong>Доступ с разных устройств?</strong>
               <p>Чтобы зайти в свой профиль с телефона или другого ПК, просто введите в «🔑 Вход / GitHub» точно такое же имя автора (например, «Алиса») и токен — все ваши персонажи останутся вашими. Главное, не забывайте сохранять изменения в GitHub перед переходом на другое устройство.</p>
             </div>
             <div class="guide-block">
-              <strong>Как получить доступ</strong>
-              <p>Токен доступа для записи запрашивается у владельца этого архива. Без токена сайт работает только на чтение.</p>
+              <strong>Как стать автором?</strong>
+              <p>Токен доступа запрашивается у владельца площадки. Без токена доступен только просмотр записей.</p>
             </div>
           </div>
         </aside>
