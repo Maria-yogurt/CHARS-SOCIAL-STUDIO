@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:25:08.792Z",
+  "updatedAt": "2026-11-30T17:26:54.854Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -476,6 +476,19 @@
       "comments": 27,
       "image": "data/images/pt-8c910dae-5-mx3jghhg.jpg",
       "updatedAt": "2026-11-30T17:24:55.936Z"
+    },
+    {
+      "id": "c40c6cbc-9b26-43b7-a8b4-798d2a6cd842",
+      "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "text": "НЕ ПОВЕРИТЕ ヽ(>∀<☆)ノ",
+      "date": "2026-10-20T17:25:00.000Z",
+      "type": "post",
+      "likes": 873,
+      "reposts": 25,
+      "views": 1783,
+      "comments": 27,
+      "image": "data/images/pt-c40c6cbc-9-mx3jir8e.jpg",
+      "updatedAt": "2026-11-30T17:26:43.200Z"
     }
   ],
   "deleted": {
