@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:32:23.577Z",
+  "updatedAt": "2026-11-30T16:33:52.359Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -14,7 +14,7 @@
       "following": 5,
       "shared": false,
       "owner": "Машаш!",
-      "updatedAt": "2026-11-30T16:32:13.168Z",
+      "updatedAt": "2026-11-30T16:33:40.325Z",
       "pinnedPostId": "3249dfe5-30e9-4e8a-9180-c035728f29f7",
       "followingIds": [
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78"
@@ -202,13 +202,13 @@
       "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
       "text": "пост навигации или типа того\n\nинст: @krasnyy.1\nютуб, твич, тт: @krasnyybezdary\nтгк: красный угол",
       "date": "2019-11-11T16:33:00.000Z",
-      "updatedAt": "2026-11-30T16:32:13.168Z",
+      "updatedAt": "2026-11-30T16:33:40.325Z",
       "type": "post",
       "likes": 5892,
       "reposts": 32,
       "views": 7897,
       "comments": 67,
-      "image": ""
+      "image": "data/images/pt-3249dfe5-3-mx3hmjcx.jpg"
     }
   ],
   "deleted": {
