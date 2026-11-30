@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:28:27.124Z",
+  "updatedAt": "2026-11-30T17:30:07.582Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -494,14 +494,14 @@
       "id": "ce5a568a-f0f9-48d8-9b0f-e1eff84c4f67",
       "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
       "text": "БЕГУ ДОМОЙ С БУКЕТОМ!!\nНЕ ЗАБЫЛА Я!!\nВ ЧАТЕ БЫЛА ШУТКА (╬ Ò﹏Ó)\n\nс днем матери! 🩷",
-      "date": "2026-11-30T17:28:16.816Z",
-      "updatedAt": "2026-11-30T17:28:16.816Z",
+      "date": "2026-11-29T12:28:00.000Z",
+      "updatedAt": "2026-11-30T17:29:57.112Z",
       "type": "quote",
       "quoteOfId": "dec37e4b-062a-444c-99f9-403d1423e54c",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 867,
+      "reposts": 18,
+      "views": 2890,
+      "comments": 19,
       "image": ""
     }
   ],
