@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T17:08:07.367Z",
+  "updatedAt": "2026-11-30T17:09:01.601Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -380,6 +380,20 @@
       "comments": 15,
       "image": "data/images/pt-ac5840cb-7-mx3iulgk.jpg",
       "updatedAt": "2026-11-30T17:07:55.000Z"
+    },
+    {
+      "id": "72ec7b7a-fa62-479d-b166-385039970835",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "очень смачно напиздел\nвсе таки еще делов нахуевертил помимо ментовки 😌",
+      "date": "2026-11-30T17:08:50.872Z",
+      "updatedAt": "2026-11-30T17:08:50.872Z",
+      "type": "quote",
+      "quoteOfId": "ac5840cb-7b02-4e06-9074-7f07bc8c5470",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": ""
     }
   ],
   "deleted": {
