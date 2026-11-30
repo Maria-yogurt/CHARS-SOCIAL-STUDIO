@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:56:41.116Z",
+  "updatedAt": "2026-11-30T16:57:34.975Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -318,14 +318,14 @@
       "id": "ad6ba707-0085-48cc-88d2-70928d4450dd",
       "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "text": "мамой поклянись.\nмне в личку.",
-      "date": "2026-11-30T16:56:30.608Z",
-      "updatedAt": "2026-11-30T16:56:30.608Z",
+      "date": "2026-06-11T07:08:00.000Z",
+      "updatedAt": "2026-11-30T16:57:24.784Z",
       "type": "quote",
       "quoteOfId": "116b60d9-efd7-46d7-bc58-aa2994397803",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 201,
+      "reposts": 1,
+      "views": 357,
+      "comments": 10,
       "image": ""
     }
   ],
