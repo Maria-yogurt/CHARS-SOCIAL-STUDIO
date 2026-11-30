@@ -1,0 +1,43 @@
+{
+  "app": "Social Studio",
+  "version": 2,
+  "updatedAt": "2026-11-30T13:33:05.162Z",
+  "characters": [
+    {
+      "id": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "name": "ʙᴀня ᴋᴩᴀᴄный",
+      "handle": "@krasnyy1",
+      "bio": "\"блогер\" \"стример\" и \"музыкант\"\n🩸 тгк: красный угол ← анонсы, более активный щитпостинг и все такое",
+      "avatar": "data/images/av-f696e8bb-e-mx3b618c.jpg",
+      "banner": "data/images/bn-f696e8bb-e-mx3b626v.jpg",
+      "followers": 2452,
+      "following": 5,
+      "shared": false,
+      "owner": "Машаш!",
+      "updatedAt": "2026-11-30T13:32:51.887Z"
+    }
+  ],
+  "posts": [],
+  "deleted": {
+    "characters": [
+      {
+        "id": "429830c8-4d04-445d-ae02-74787df4e4f6",
+        "deletedAt": "2026-11-30T13:26:38.543Z"
+      },
+      {
+        "id": "537815d9-b7e6-41ac-98ae-c6b48438245d",
+        "deletedAt": "2026-11-30T13:26:49.071Z"
+      }
+    ],
+    "posts": [
+      {
+        "id": "8e46245b-0d49-421f-92af-1758d0ee3ca0",
+        "deletedAt": "2026-11-30T13:02:13.023Z"
+      },
+      {
+        "id": "305c7a40-6dfd-4f7f-a70f-4648f7ce7295",
+        "deletedAt": "2026-11-30T13:02:15.366Z"
+      }
+    ]
+  }
+}
