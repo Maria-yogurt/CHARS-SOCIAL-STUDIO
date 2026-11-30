@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:39:56.850Z",
+  "updatedAt": "2026-11-30T16:40:50.564Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -60,7 +60,7 @@
       "id": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "name": "krasnov.",
       "handle": "@krasnov92",
-      "bio": "Иван Александрович | 22 \nничего интересного, живу дальше",
+      "bio": "Иван Александрович | \nничего интересного, живу дальше",
       "avatar": "data/images/av-2aa989ee-d-mx3g6510.jpg",
       "banner": "data/images/bn-2aa989ee-d-mx3g65ti.jpg",
       "followers": 252,
@@ -72,7 +72,7 @@
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
         "86f2a0d1-da47-4dfc-8803-400f1507a86c"
       ],
-      "updatedAt": "2026-11-30T15:53:13.615Z"
+      "updatedAt": "2026-11-30T16:40:40.360Z"
     }
   ],
   "posts": [
