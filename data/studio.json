@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T16:48:13.380Z",
+  "updatedAt": "2026-11-30T16:49:50.521Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -261,6 +261,19 @@
       "comments": 0,
       "image": "data/images/pt-e5d4e55d-c-mx3i3ff3.jpg",
       "updatedAt": "2026-11-30T16:48:02.688Z"
+    },
+    {
+      "id": "fa0dc265-d541-41b4-92c4-e22cf118d9d4",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "айпад кид какой-то привязался, не знаю че с ним делать теперь",
+      "date": "2026-11-30T16:49:00.000Z",
+      "type": "post",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "image": "data/images/pt-fa0dc265-d-mx3i72r9.jpg",
+      "updatedAt": "2026-11-30T16:49:38.088Z"
     }
   ],
   "deleted": {
