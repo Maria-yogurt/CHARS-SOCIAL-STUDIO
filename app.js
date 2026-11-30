@@ -24,12 +24,15 @@ let state = { characters: [], posts: [], deleted: { characters: [], posts: [] } 
 let settings = { authorName: "", ghToken: "", autoSync: false, dirty: false };
 
 let currentView = "feed";
+let previousView = "feed";
 let activeFilter = "all";
 let activeCharFilter = "all";
 let activeProfileId = null;
 let activeProfileFilter = "all";
+let activeDetailPostId = null;
 
 let quickImage = "";
+let detailReplyImg = "";
 let characterAvatar = "";
 let characterBanner = "";
 let postImage = "";
@@ -68,7 +71,7 @@ function applyTheme(theme) {
   $("mobileThemeBtn").textContent = t === "dim" ? "☀" : "☾";
 }
 
-/* ---------- Settings & Ownership ---------- */
+/* ---------- Settings & Strict Access Control ---------- */
 function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
@@ -87,14 +90,17 @@ function saveSettings() {
 function currentAuthor() {
   return (settings.authorName || "").trim();
 }
+function canWrite() {
+  return Boolean(settings.ghToken && currentAuthor());
+}
 function canEditCharacter(c) {
-  if (!c) return false;
+  if (!canWrite() || !c) return false;
   if (c.shared) return true;
-  const me = currentAuthor();
-  if (!c.owner || !me) return true;
-  return c.owner.toLowerCase() === me.toLowerCase();
+  if (!c.owner) return true;
+  return c.owner.toLowerCase() === currentAuthor().toLowerCase();
 }
 function myCharacters() {
+  if (!canWrite()) return [];
   return state.characters.filter(canEditCharacter);
 }
 
@@ -192,6 +198,7 @@ async function persistLocal() {
   }
 }
 async function markChanged() {
+  if (!canWrite()) return;
   settings.dirty = true;
   saveSettings();
   await persistLocal();
@@ -295,10 +302,14 @@ async function pullFromGitHub({ silent = false } = {}) {
   try {
     const remote = await fetchRemoteStudioJson();
     if (!remote) {
-      if (!silent) showToast("В репозитории пока нет data/studio.json — сохраните его первым коммитом.");
+      if (!silent) showToast("В репозитории пока нет data/studio.json.");
       return false;
     }
-    state = !settings.dirty && !state.characters.length && !state.posts.length ? normalizeState(remote) : mergeStates(remote, state);
+    if (!canWrite() || (!settings.dirty && !state.characters.length && !state.posts.length)) {
+      state = normalizeState(remote);
+    } else {
+      state = mergeStates(remote, state);
+    }
     await persistLocal();
     render();
     if (!silent) showToast("Данные обновлены из GitHub");
@@ -310,9 +321,9 @@ async function pullFromGitHub({ silent = false } = {}) {
 }
 
 async function pushToGitHub({ silent = false } = {}) {
-  if (!settings.ghToken) {
+  if (!canWrite()) {
     if (!silent) {
-      showToast("Добавьте GitHub-токен в «Доступ / GitHub» для записи в репозиторий.");
+      showToast("Войдите как автор (имя + токен) в «Вход / GitHub».");
       openSyncModal();
     }
     return false;
@@ -367,7 +378,7 @@ async function pushToGitHub({ silent = false } = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: jsonPayload, encoding: "utf-8" })
     });
-    if (!jsonBlobRes.ok) throw new Error("Ошибка записи studio.json (проверьте права Contents: Read & Write)");
+    if (!jsonBlobRes.ok) throw new Error("Ошибка записи studio.json (проверьте права Contents: Read and write)");
     treeEntries.push({ path: "data/studio.json", mode: "100644", type: "blob", sha: (await jsonBlobRes.json()).sha });
 
     const treeRes = await ghApi("/git/trees", {
@@ -377,12 +388,11 @@ async function pushToGitHub({ silent = false } = {}) {
     });
     if (!treeRes.ok) throw new Error("Не удалось собрать дерево файлов GitHub");
 
-    const who = currentAuthor() ? ` (${currentAuthor()})` : "";
     const newCommitRes = await ghApi("/git/commits", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: `Update studio data${who}`,
+        message: `Update studio data (${currentAuthor()})`,
         tree: (await treeRes.json()).sha,
         parents: [latestCommitSha]
       })
@@ -416,7 +426,7 @@ async function pushToGitHub({ silent = false } = {}) {
 
 function scheduleAutoSync() {
   clearTimeout(autoSyncTimer);
-  if (settings.autoSync && settings.ghToken) {
+  if (settings.autoSync && canWrite()) {
     autoSyncTimer = setTimeout(() => {
       if (settings.dirty) pushToGitHub({ silent: true });
     }, 8000);
@@ -427,8 +437,10 @@ function updateSyncUI(mode = "") {
   const dot = $("syncStatusDot");
   const text = $("syncStatusText");
   const btn = $("syncNowBtn");
-  $("currentOwnerBadge").textContent = currentAuthor() ? `Автор: ${currentAuthor()}` : "Автор: не задан (все свои)";
-  dot.classList.remove("dirty", "error");
+  const writable = canWrite();
+
+  $("currentOwnerBadge").textContent = writable ? `Автор: ${currentAuthor()}` : "Только чтение (без входа)";
+  dot.classList.remove("dirty", "error", "readonly");
 
   if (mode === "saving") {
     dot.classList.add("dirty");
@@ -442,11 +454,11 @@ function updateSyncUI(mode = "") {
   if (mode === "error") {
     dot.classList.add("error");
     text.textContent = "Ошибка сохранения";
-    btn.classList.toggle("hidden", !settings.ghToken);
+    btn.classList.toggle("hidden", !writable);
     return;
   }
 
-  if (settings.ghToken) {
+  if (writable) {
     btn.classList.remove("hidden");
     if (settings.dirty) {
       dot.classList.add("dirty");
@@ -455,12 +467,22 @@ function updateSyncUI(mode = "") {
       text.textContent = "Синхронизировано с GitHub";
     }
   } else {
+    dot.classList.add("readonly");
     btn.classList.add("hidden");
-    text.textContent = settings.dirty ? "Сохранено локально" : "Только чтение / локально";
+    text.textContent = "Режим просмотра";
   }
 }
 
-/* ---------- UI Helpers & Threads ---------- */
+function updatePermissionsUI() {
+  const writable = canWrite();
+  $("composerCard").classList.toggle("hidden", !writable);
+  $("newPostTopBtn").classList.toggle("hidden", !writable || currentView === "characters" || currentView === "detail");
+  $("addCharacterBtn").classList.toggle("hidden", !writable);
+  $("addCharacterRail").classList.toggle("hidden", !writable);
+  $("importBtn").classList.toggle("hidden", !writable);
+}
+
+/* ---------- UI Helpers ---------- */
 function showToast(message) {
   const el = $("toast");
   el.textContent = message;
@@ -472,6 +494,11 @@ function formatDate(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d).replace(" г.", "");
+}
+function formatFullDate(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
 }
 function personById(id) {
   return state.characters.find((c) => c.id === id);
@@ -491,33 +518,43 @@ function setView(view) {
   $("feedView").classList.toggle("hidden", view !== "feed");
   $("charactersView").classList.toggle("hidden", view !== "characters");
   $("profileView").classList.toggle("hidden", view !== "profile");
+  $("postDetailView").classList.toggle("hidden", view !== "detail");
+
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-  $("pageTitle").textContent = view === "feed" ? "Лента" : view === "characters" ? "Персонажи" : (personById(activeProfileId)?.name || "Профиль");
-  $("pageEyebrow").textContent = view === "feed" ? "YOUR PRIVATE TIMELINE" : view === "characters" ? "CHARACTER DIRECTORY" : "CHARACTER PROFILE";
+  $("pageTitle").textContent =
+    view === "feed" ? "Лента" : view === "characters" ? "Персонажи" : view === "detail" ? "Публикация" : (personById(activeProfileId)?.name || "Профиль");
+  $("pageEyebrow").textContent =
+    view === "feed" ? "YOUR PRIVATE TIMELINE" : view === "characters" ? "CHARACTER DIRECTORY" : view === "detail" ? "POST & COMMENTS" : "CHARACTER PROFILE";
   $("pageDescription").textContent =
     view === "feed"
       ? "Публикации, ветки, ретвиты и разговоры ваших персонажей."
       : view === "characters"
-      ? "Управляйте профилями авторов вашей личной ленты."
+      ? "Профили авторов ленты."
+      : view === "detail"
+      ? "Полный вид публикации и ветка комментариев."
       : "Публикации и ответы этого персонажа.";
-  $("newPostTopBtn").classList.toggle("hidden", view === "characters");
+
+  updatePermissionsUI();
   $("sidebar").classList.remove("open");
   if (view === "profile") renderProfile();
   if (view === "characters") renderCharacters();
+  if (view === "detail") renderPostDetail();
 }
 
 function render() {
+  updatePermissionsUI();
   renderFeed();
   renderMiniCharacters();
   renderCharacterOptions();
   renderCharacters();
   updateQuickComposerAvatar();
   if (currentView === "profile") renderProfile();
+  if (currentView === "detail") renderPostDetail();
 }
 
 function updateQuickComposerAvatar() {
   const selectedId = $("quickAuthorSelect")?.value;
-  const p = personById(selectedId) || myCharacters()[0] || state.characters[0];
+  const p = personById(selectedId) || myCharacters()[0];
   const currentAvatar = $("composerAvatar");
   if (!currentAvatar) return;
   if (!p) {
@@ -543,36 +580,41 @@ function renderCharacterOptions() {
   const select = $("authorFilter");
   const postAuthor = $("postAuthor");
   const quickAuthor = $("quickAuthorSelect");
+  const detailAuthor = $("detailReplyAuthor");
   const oldFilter = select.value || "all";
   const oldQuick = quickAuthor.value;
+  const oldDetail = detailAuthor.value;
 
   select.innerHTML = `<option value="all">Все персонажи</option>` + state.characters.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
   if ([...select.options].some((o) => o.value === oldFilter)) select.value = oldFilter;
 
   const editable = myCharacters();
   const optionsHtml = (arr) => arr.map((c) => `<option value="${c.id}">${escapeHtml(c.name)} · ${escapeHtml(handleValue(c.handle))}</option>`).join("");
+  const html = editable.length ? optionsHtml(editable) : `<option value="">Нет доступных персонажей</option>`;
 
-  postAuthor.innerHTML = editable.length ? optionsHtml(editable) : optionsHtml(state.characters);
-  quickAuthor.innerHTML = editable.length ? optionsHtml(editable) : `<option value="">Нет доступных персонажей</option>`;
+  postAuthor.innerHTML = html;
+  quickAuthor.innerHTML = html;
+  detailAuthor.innerHTML = html;
   if (editable.some((c) => c.id === oldQuick)) quickAuthor.value = oldQuick;
+  if (editable.some((c) => c.id === oldDetail)) detailAuthor.value = oldDetail;
 }
 
 function renderQuotedCard(quoteId) {
   const q = postById(quoteId);
   if (!q) return `<div class="quoted-card"><div class="quoted-missing">Цитируемая публикация была удалена.</div></div>`;
   const qc = personById(q.authorId) || { id: "", name: "Неизвестный", handle: "user" };
-  return `<div class="quoted-card">
+  return `<div class="quoted-card" data-open-post="${q.id}">
     <div class="quoted-head">
       ${avatarHtml(qc, "avatar-sm")}
       <strong>${escapeHtml(qc.name)}</strong>
       <span>${escapeHtml(handleValue(qc.handle))} · ${escapeHtml(formatDate(q.date))}</span>
     </div>
     <div class="quoted-text">${escapeHtml(q.text).replace(/\n/g, "<br>")}</div>
-    ${q.image ? `<img class="quoted-image" src="${escapeHtml(displayImgSrc(q.image))}" alt="" onerror="window.__imgFallback(this,'${escapeHtml(q.image)}')">` : ""}
+    ${q.image ? `<img class="quoted-image" src="${escapeHtml(displayImgSrc(q.image))}" alt="" data-zoom-img="${escapeHtml(displayImgSrc(q.image))}" onerror="window.__imgFallback(this,'${escapeHtml(q.image)}')">` : ""}
   </div>`;
 }
 
-function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true } = {}) {
+function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true, isFocused = false, clickable = true } = {}) {
   const isPureRepost = entry.type === "repost" && entry.repostOfId;
   const reposter = isPureRepost ? personById(entry.authorId) || { id: "", name: "Неизвестный", handle: "user" } : null;
   const p = isPureRepost ? postById(entry.repostOfId) : entry;
@@ -597,10 +639,14 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
   const viewTotal = Number(p.views) || 0;
 
   const classes = ["post-card"];
+  if (clickable && !isFocused) classes.push("is-clickable");
+  if (isFocused) classes.push("is-focused");
   if (hasNextInThread) classes.push("in-thread-parent");
   if (isChild) classes.push("in-thread-child");
 
-  return `<article class="${classes.join(" ")}" data-post="${entry.id}">
+  const openTargetId = p.id;
+
+  return `<article class="${classes.join(" ")}" data-post="${entry.id}" ${clickable && !isFocused ? `data-open-post="${openTargetId}"` : ""}>
     ${isPureRepost ? `<div class="repost-banner">${iconSvg("repost")}<span>${escapeHtml(reposter.name)} ретвитнул(а)</span></div>` : ""}
     <div class="post-grid">
       <div class="post-gutter">
@@ -613,20 +659,22 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
             <button class="author-link" data-open-profile="${c.id}"><strong>${escapeHtml(c.name)}</strong></button>
             <span>${escapeHtml(handleValue(c.handle))}</span>
           </div>
-          <time class="post-time">${escapeHtml(formatDate(p.date))}</time>
+          ${!isFocused ? `<time class="post-time">${escapeHtml(formatDate(p.date))}</time>` : ""}
           ${!isPureRepost && canEditCharacter(c) ? `<button class="more-button" data-edit-post="${p.id}" aria-label="Редактировать">···</button>` : ""}
         </div>
         ${showReplyContext && !isChild && parentAuthor ? `<div class="replying-to">В ответ <b>${escapeHtml(handleValue(parentAuthor.handle))}</b></div>` : ""}
         ${p.type === "reply" && !parentAuthor ? `<span class="post-type">ОТВЕТ</span>` : ""}
         <div class="post-text">${escapeHtml(p.text).replace(/\n/g, "<br>")}</div>
-        ${p.image ? `<img class="post-image" src="${escapeHtml(imgSrc)}" alt="Изображение к публикации" onerror="window.__imgFallback(this,'${escapeHtml(p.image)}')">` : ""}
+        ${p.image ? `<img class="post-image" src="${escapeHtml(imgSrc)}" alt="Изображение к публикации" data-zoom-img="${escapeHtml(imgSrc)}" onerror="window.__imgFallback(this,'${escapeHtml(p.image)}')">` : ""}
         ${p.quoteOfId ? renderQuotedCard(p.quoteOfId) : ""}
+        ${isFocused ? `<div class="detail-date-line">${escapeHtml(formatFullDate(p.date))}</div>` : ""}
         <div class="post-stats">
-          <button type="button" class="stat-btn reply-btn" data-reply-post="${p.id}" title="Ответить в ветку">${iconSvg("reply")}<span>${replyTotal}</span></button>
+          <button type="button" class="stat-btn reply-btn" data-reply-post="${p.id}" title="Ответить">${iconSvg("reply")}<span>${replyTotal}</span></button>
           <button type="button" class="stat-btn repost-btn" data-repost-post="${p.id}" title="Ретвитнуть или цитировать">${iconSvg("repost")}<span>${repostTotal}</span></button>
-          <button type="button" class="stat-btn like-btn" data-like-post="${p.id}" title="Лайк (+1)">${iconSvg("like")}<span>${likeTotal}</span></button>
+          <button type="button" class="stat-btn like-btn" data-like-post="${p.id}" title="Лайк">${iconSvg("like")}<span>${likeTotal}</span></button>
           <span class="stat-btn views-stat" title="Просмотры">${iconSvg("views")}<span>${viewTotal}</span></span>
           <div class="post-actions">
+            ${!isFocused && countRealReplies(p.id) > 0 ? `<button data-open-post="${p.id}">Комментарии (${countRealReplies(p.id)})</button>` : ""}
             <button data-export-post="${entry.id}">PNG</button>
             ${editable ? `<button class="danger-action" data-delete-post="${entry.id}">Удалить</button>` : ""}
           </div>
@@ -636,83 +684,181 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
   </article>`;
 }
 
-function buildThreadBlocks(posts) {
-  const byId = new Map(posts.map((p) => [p.id, p]));
-  const childrenMap = new Map();
-  const roots = [];
-
-  for (const p of posts) {
-    if (p.replyToId && byId.has(p.replyToId) && p.type !== "repost") {
-      if (!childrenMap.has(p.replyToId)) childrenMap.set(p.replyToId, []);
-      childrenMap.get(p.replyToId).push(p);
-    } else {
-      roots.push(p);
-    }
-  }
-
-  roots.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-  const flattenBranch = (root) => {
-    const chain = [];
-    const walk = (node, depth) => {
-      chain.push({ post: node, isChild: depth > 0 });
-      const kids = (childrenMap.get(node.id) || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
-      for (const kid of kids) walk(kid, depth + 1);
-    };
-    walk(root, 0);
-    return chain;
-  };
-
-  return roots.map((r) => {
-    const chain = flattenBranch(r);
-    return chain
-      .map((item, idx) =>
-        renderPostCard(item.post, {
-          isChild: item.isChild,
-          hasNextInThread: idx < chain.length - 1,
-          showReplyContext: false
-        })
-      )
-      .join("");
-  });
-}
-
 function renderFeed() {
   const author = $("authorFilter").value || "all";
+  const allById = new Map(state.posts.map((p) => [p.id, p]));
   let posts = [...state.posts];
 
   if (author !== "all") {
     posts = posts.filter((p) => p.authorId === author);
   }
-  if (activeFilter === "posts") {
-    posts = posts.filter((p) => p.type !== "reply" || p.replyToId);
-  }
-  if (activeFilter === "replies") {
+  if (activeFilter === "all") {
+    // В ленте скрываем ответы, у которых есть родительский пост — они видны при клике на пост!
+    posts = posts.filter((p) => !(p.replyToId && allById.has(p.replyToId) && p.type !== "repost"));
+  } else if (activeFilter === "posts") {
+    posts = posts.filter((p) => p.type !== "reply");
+  } else if (activeFilter === "replies") {
     posts = posts.filter((p) => p.type === "reply");
   }
 
+  posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
   if (!posts.length) {
-    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>${state.posts.length ? "Здесь пока пусто" : "Ваша лента начинается здесь"}</strong><p>${
-      state.characters.length ? "Создайте первую публикацию — она появится в этой ленте." : "Сначала добавьте персонажа, от имени которого можно будет публиковать записи."
-    }</p>${state.characters.length ? "" : '<button class="primary-button small" id="emptyAddCharacter">＋ Создать персонажа</button>'}</div>`;
+    const writable = canWrite();
+    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>${state.posts.length ? "Здесь пока пусто" : "Лента пока пуста"}</strong><p>${
+      writable
+        ? state.characters.length
+          ? "Создайте первую публикацию — она появится в этой ленте."
+          : "Сначала добавьте персонажа, от имени которого можно будет публиковать записи."
+        : "Здесь появятся публикации персонажей, как только автор сохранит их в репозиторий."
+    }</p>${writable && !state.characters.length ? '<button class="primary-button small" id="emptyAddCharacter">＋ Создать персонажа</button>' : ""}</div>`;
     const b = $("emptyAddCharacter");
     if (b) b.onclick = () => openCharacterModal();
     return;
   }
 
-  if (author === "all" && activeFilter !== "replies") {
-    $("feedList").innerHTML = buildThreadBlocks(posts).join("");
-  } else {
-    posts.sort((a, b) => new Date(b.date) - new Date(a.date));
-    $("feedList").innerHTML = posts.map((p) => renderPostCard(p, { showReplyContext: true })).join("");
+  $("feedList").innerHTML = posts.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("");
+}
+
+/* ---------- Post Detail View (Пост + комментарии под ним) ---------- */
+function openPostDetail(postId) {
+  let target = postById(postId);
+  if (!target) return;
+  if (target.type === "repost" && target.repostOfId) {
+    const orig = postById(target.repostOfId);
+    if (orig) target = orig;
   }
+  if (currentView !== "detail") previousView = currentView;
+  activeDetailPostId = target.id;
+  setView("detail");
+}
+
+function updateDetailReplyAvatar() {
+  const sel = $("detailReplyAuthor")?.value;
+  const p = personById(sel) || myCharacters()[0];
+  const el = $("detailReplyAvatar");
+  if (!el) return;
+  if (!p) {
+    el.outerHTML = `<div class="avatar avatar-placeholder" id="detailReplyAvatar">?</div>`;
+    return;
+  }
+  el.outerHTML = p.avatar
+    ? `<img id="detailReplyAvatar" class="avatar" src="${escapeHtml(displayImgSrc(p.avatar))}" alt="" onerror="window.__imgFallback(this,'${escapeHtml(p.avatar)}')">`
+    : `<div id="detailReplyAvatar" class="avatar avatar-placeholder">${escapeHtml(initials(p.name))}</div>`;
+}
+
+function renderReplyTree(parentId, isTopLevel = true) {
+  const direct = state.posts
+    .filter((p) => p.replyToId === parentId && p.type !== "repost")
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  let html = "";
+  for (const r of direct) {
+    const subReplies = state.posts
+      .filter((x) => x.replyToId === r.id && x.type !== "repost")
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const hasKids = subReplies.length > 0;
+    html += renderPostCard(r, { isChild: !isTopLevel, hasNextInThread: hasKids, showReplyContext: false, clickable: true });
+    if (hasKids) {
+      html += renderReplyTree(r.id, false);
+    }
+  }
+  return html;
+}
+
+function renderPostDetail() {
+  const focused = postById(activeDetailPostId);
+  if (!focused) {
+    setView(previousView || "feed");
+    return;
+  }
+
+  // Собираем цепочку родительских постов вверх
+  const ancestors = [];
+  let cursor = focused;
+  const seen = new Set([focused.id]);
+  while (cursor.replyToId) {
+    const parent = postById(cursor.replyToId);
+    if (!parent || seen.has(parent.id)) break;
+    seen.add(parent.id);
+    ancestors.unshift(parent);
+    cursor = parent;
+  }
+
+  const ancestorsHtml = ancestors
+    .map((a, idx) => renderPostCard(a, { isChild: idx > 0, hasNextInThread: true, showReplyContext: false, clickable: true }))
+    .join("");
+
+  const focusedHtml = renderPostCard(focused, {
+    isChild: ancestors.length > 0,
+    hasNextInThread: false,
+    showReplyContext: false,
+    isFocused: true,
+    clickable: false
+  });
+
+  $("detailThreadList").innerHTML = ancestorsHtml + focusedHtml;
+
+  // Быстрая форма ответа видна только авторизованному автору с доступными персонажами
+  const editable = myCharacters();
+  const canReplyInline = canWrite() && editable.length > 0;
+  $("detailReplyBox").classList.toggle("hidden", !canReplyInline);
+  if (canReplyInline) updateDetailReplyAvatar();
+
+  // Комментарии под постом
+  const repliesHtml = renderReplyTree(focused.id, true);
+  const replyCount = countRealReplies(focused.id);
+  $("detailCommentsList").innerHTML = repliesHtml
+    ? `<div class="comments-section-label">КОММЕНТАРИИ (${replyCount})</div>${repliesHtml}`
+    : `<div class="empty-state" style="margin:16px"><strong>Пока нет комментариев</strong><p>${
+        canReplyInline ? "Напишите первый ответ выше, чтобы начать ветку." : "У этой публикации пока нет ответов."
+      }</p></div>`;
+}
+
+async function submitDetailReply() {
+  if (!canWrite()) return;
+  const parent = postById(activeDetailPostId);
+  if (!parent) return;
+  const editable = myCharacters();
+  if (!editable.length) {
+    showToast("Сначала создайте своего персонажа.");
+    return;
+  }
+  const text = $("detailReplyText").value.trim();
+  if (!text) {
+    showToast("Напишите текст ответа.");
+    return;
+  }
+  const now = new Date().toISOString();
+  state.posts.push({
+    id: uid(),
+    authorId: $("detailReplyAuthor").value || editable[0].id,
+    text,
+    date: now,
+    updatedAt: now,
+    type: "reply",
+    replyToId: parent.id,
+    likes: 0,
+    reposts: 0,
+    views: 0,
+    comments: 0,
+    image: detailReplyImg
+  });
+  $("detailReplyText").value = "";
+  detailReplyImg = "";
+  $("detailReplyImage").value = "";
+  $("detailReplyImageName").textContent = "";
+  $("detailClearReplyImage").classList.add("hidden");
+  await markChanged();
+  render();
+  showToast("Ответ добавлен");
 }
 
 function renderCharacters() {
   let list = [...state.characters];
   const me = currentAuthor().toLowerCase();
-  if (activeCharFilter === "mine") list = list.filter((c) => !c.owner || !me || c.owner.toLowerCase() === me);
-  else if (activeCharFilter === "others") list = list.filter((c) => c.owner && me && c.owner.toLowerCase() !== me);
+  if (activeCharFilter === "mine") list = list.filter((c) => canEditCharacter(c));
+  else if (activeCharFilter === "others") list = list.filter((c) => c.owner && (!me || c.owner.toLowerCase() !== me));
 
   $("characterGrid").innerHTML =
     list
@@ -720,7 +866,7 @@ function renderCharacters() {
         const count = state.posts.filter((p) => p.authorId === c.id).length;
         const editable = canEditCharacter(c);
         const ownerLabel = c.shared ? "Общий персонаж" : c.owner ? `Автор: ${c.owner}` : "Без автора";
-        const isMine = !c.owner || (me && c.owner.toLowerCase() === me);
+        const isMine = canWrite() && (!c.owner || c.owner.toLowerCase() === me);
         return `<article class="character-card">
           <div class="character-card-top">
             <button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button>
@@ -740,7 +886,9 @@ function renderCharacters() {
         </article>`;
       })
       .join("") ||
-    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
+    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>${
+      canWrite() ? "Создайте профиль — и он появится в вашей коллекции." : "Персонажи появятся здесь после публикации автором."
+    }</p>${canWrite() ? '<button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button>' : ""}</div>`;
   const b = $("firstCharacterBtn");
   if (b) b.onclick = () => openCharacterModal();
 }
@@ -782,17 +930,25 @@ function renderProfile() {
   $("profileFollowing").textContent = Number(c.following) || 0;
 
   let shown = posts;
-  if (activeProfileFilter === "posts") shown = posts.filter((p) => p.type !== "reply");
-  if (activeProfileFilter === "replies") shown = posts.filter((p) => p.type === "reply");
+  if (activeProfileFilter === "all") shown = posts.filter((p) => p.type !== "reply");
+  else if (activeProfileFilter === "posts") shown = posts.filter((p) => p.type !== "reply");
+  else if (activeProfileFilter === "replies") shown = posts.filter((p) => p.type === "reply");
   shown.sort((a, b) => new Date(b.date) - new Date(a.date));
 
   $("profileFeed").innerHTML = shown.length
-    ? shown.map((p) => renderPostCard(p, { showReplyContext: true })).join("")
-    : `<div class="empty-state" style="margin:16px"><strong>Пока нет записей</strong><p>Публикации и ответы ${escapeHtml(c.name)} появятся здесь.</p></div>`;
+    ? shown.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("")
+    : `<div class="empty-state" style="margin:16px"><strong>Пока нет записей</strong><p>Публикации ${escapeHtml(c.name)} появятся здесь.</p></div>`;
 }
 
 /* ---------- Modals: Character, Post, Reply & Repost ---------- */
+function requireWriteAccess() {
+  if (canWrite()) return true;
+  showToast("Режим просмотра: войдите через «🔑 Вход / GitHub» (имя + токен).");
+  return false;
+}
+
 function openCharacterModal(id = null) {
+  if (!requireWriteAccess()) return;
   const c = id ? personById(id) : null;
   if (c && !canEditCharacter(c)) {
     showToast(`Этот персонаж принадлежит автору ${c.owner}.`);
@@ -845,6 +1001,7 @@ function updateReplyContextUI(replyToId) {
 }
 
 function openPostModal(id = null, authorId = null, replyToId = null) {
+  if (!requireWriteAccess()) return;
   const editable = myCharacters();
   if (!editable.length) {
     showToast("Сначала создайте своего персонажа.");
@@ -890,6 +1047,7 @@ function toLocalInput(value) {
 
 async function saveCharacter(e) {
   e.preventDefault();
+  if (!requireWriteAccess()) return;
   const id = $("characterId").value;
   const existing = id ? personById(id) : null;
   const data = {
@@ -911,12 +1069,12 @@ async function saveCharacter(e) {
   await markChanged();
   $("characterModal").classList.add("hidden");
   render();
-  if (activeProfileId === data.id) renderProfile();
   showToast(id ? "Профиль обновлён" : "Персонаж создан");
 }
 
 async function savePost(e) {
   e.preventDefault();
+  if (!requireWriteAccess()) return;
   const id = $("postId").value;
   const existing = id ? postById(id) : null;
   const replyToId = $("postReplyToId").value || "";
@@ -944,10 +1102,11 @@ async function savePost(e) {
   await markChanged();
   $("postModal").classList.add("hidden");
   render();
-  showToast(id ? "Публикация обновлена" : replyToId ? "Ответ добавлен в ветку" : "Опубликовано");
+  showToast(id ? "Публикация обновлена" : replyToId ? "Ответ добавлен" : "Опубликовано");
 }
 
 async function quickPublish() {
+  if (!requireWriteAccess()) return;
   const editable = myCharacters();
   if (!editable.length) {
     showToast("Сначала создайте персонажа.");
@@ -985,6 +1144,7 @@ async function quickPublish() {
 
 /* ---------- Quick Like & Repost/Quote Modal ---------- */
 async function likePost(id) {
+  if (!requireWriteAccess()) return;
   const p = postById(id);
   if (!p) return;
   p.likes = (Number(p.likes) || 0) + 1;
@@ -994,6 +1154,7 @@ async function likePost(id) {
 }
 
 function openRepostModal(targetId) {
+  if (!requireWriteAccess()) return;
   const editable = myCharacters();
   if (!editable.length) {
     showToast("Сначала создайте своего персонажа.");
@@ -1012,6 +1173,7 @@ function openRepostModal(targetId) {
 }
 
 async function createRepost({ asQuote }) {
+  if (!requireWriteAccess()) return;
   const targetId = $("repostTargetId").value;
   const authorId = $("repostAuthorSelect").value;
   const quoteText = $("repostQuoteText").value.trim();
@@ -1058,17 +1220,20 @@ async function createRepost({ asQuote }) {
 }
 
 async function deletePost(id) {
+  if (!requireWriteAccess()) return;
   const entry = postById(id);
   if (!entry || !canEditCharacter(personById(entry.authorId))) return;
   if (!confirm("Удалить эту запись?")) return;
   state.posts = state.posts.filter((x) => x.id !== id);
   state.deleted.posts.push({ id, deletedAt: new Date().toISOString() });
   await markChanged();
+  if (activeDetailPostId === id) setView(previousView || "feed");
   render();
   showToast("Удалено");
 }
 
 async function deleteCharacter(id) {
+  if (!requireWriteAccess()) return;
   const c = personById(id);
   if (!c || !canEditCharacter(c)) return;
   if (!confirm(`Удалить персонажа «${c.name}»? Его публикации тоже будут удалены.`)) return;
@@ -1085,7 +1250,7 @@ async function deleteCharacter(id) {
   showToast("Персонаж удалён");
 }
 
-/* ---------- PNG Export Modal + Vector Canvas ---------- */
+/* ---------- PNG Export Modal + Vector Canvas (без обрезки фото) ---------- */
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1258,8 +1423,16 @@ async function renderPostToBlob(entryId, styleKey) {
   const replyLineH = parentAuthor || p.type === "reply" ? 32 : 10;
   const lineH = 38;
   const textHeight = Math.max(1, lines.length) * lineH;
-  const imgHeight = image ? Math.min(480, Math.round(image.height * (contentW / image.width))) : 0;
-  const imgBlockH = image ? imgHeight + 24 : 0;
+
+  // Фото вписывается полностью с сохранением пропорций (без обрезки!)
+  let drawImgW = 0;
+  let drawImgH = 0;
+  if (image) {
+    const imgScale = Math.min(contentW / image.width, 640 / image.height);
+    drawImgW = Math.round(image.width * imgScale);
+    drawImgH = Math.round(image.height * imgScale);
+  }
+  const imgBlockH = image ? drawImgH + 24 : 0;
   const quoteBoxH = quotedPost ? 72 + quoteLines.length * 29 + 18 : 0;
   const footerH = 104;
 
@@ -1279,7 +1452,6 @@ async function renderPostToBlob(entryId, styleKey) {
 
   let topY = innerPad;
 
-  // Ретвит-баннер
   if (isPureRepost && reposter) {
     drawCanvasIcon(ctx, SVG_PATHS.repost, innerPad + 22, topY - 2, 18, pal.muted);
     ctx.fillStyle = pal.muted;
@@ -1288,7 +1460,6 @@ async function renderPostToBlob(entryId, styleKey) {
     topY += repostBannerH;
   }
 
-  // Аватар
   const avX = innerPad + 28;
   const avY = topY + 28;
   ctx.save();
@@ -1309,7 +1480,6 @@ async function renderPostToBlob(entryId, styleKey) {
   }
   ctx.restore();
 
-  // Имя и @ник
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = pal.ink;
@@ -1341,7 +1511,6 @@ async function renderPostToBlob(entryId, styleKey) {
     y += 10;
   }
 
-  // Текст поста
   ctx.fillStyle = pal.ink;
   ctx.font = textFont;
   for (const line of lines) {
@@ -1349,23 +1518,20 @@ async function renderPostToBlob(entryId, styleKey) {
     y += lineH;
   }
 
-  // Картинка
   if (image) {
     const imgY = y + 14;
     ctx.save();
-    drawRoundRect(ctx, innerPad, imgY, contentW, imgHeight, 16);
+    drawRoundRect(ctx, innerPad, imgY, drawImgW, drawImgH, 16);
     ctx.clip();
-    const scale = Math.max(contentW / image.width, imgHeight / image.height);
-    ctx.drawImage(image, innerPad + (contentW - image.width * scale) / 2, imgY + (imgHeight - image.height * scale) / 2, image.width * scale, image.height * scale);
+    ctx.drawImage(image, innerPad, imgY, drawImgW, drawImgH);
     ctx.restore();
-    drawRoundRect(ctx, innerPad, imgY, contentW, imgHeight, 16);
+    drawRoundRect(ctx, innerPad, imgY, drawImgW, drawImgH, 16);
     ctx.lineWidth = 1;
     ctx.strokeStyle = pal.cardBorder;
     ctx.stroke();
-    y = imgY + imgHeight + 10;
+    y = imgY + drawImgH + 10;
   }
 
-  // Вложенная цитата
   if (quotedPost && quotedAuthor) {
     const qY = y + 12;
     const qH = quoteBoxH - 18;
@@ -1416,7 +1582,6 @@ async function renderPostToBlob(entryId, styleKey) {
     y = qY + qH + 6;
   }
 
-  // Дата + разделитель
   ctx.fillStyle = pal.muted;
   ctx.font = `16px ${pal.font}`;
   ctx.fillText(formatDate(p.date), innerPad, y + 26);
@@ -1428,7 +1593,6 @@ async function renderPostToBlob(entryId, styleKey) {
   ctx.lineTo(width - innerPad, y + 42);
   ctx.stroke();
 
-  // Векторные иконки статистики
   const statsY = y + 60;
   const stats = [
     { icon: "reply", val: Math.max(Number(p.comments) || 0, countRealReplies(p.id)) },
@@ -1483,13 +1647,20 @@ function openSyncModal() {
 
 async function saveSyncForm(e) {
   e.preventDefault();
-  settings.authorName = $("authorNameInput").value.trim();
-  settings.ghToken = $("ghTokenInput").value.trim();
+  const name = $("authorNameInput").value.trim();
+  const token = $("ghTokenInput").value.trim();
+  if (token && !name) {
+    showToast("Укажите ваше имя автора, чтобы сохранять от своего имени.");
+    $("authorNameInput").focus();
+    return;
+  }
+  settings.authorName = name;
+  settings.ghToken = token;
   settings.autoSync = $("autoSyncInput").checked;
   saveSettings();
   $("syncModal").classList.add("hidden");
   render();
-  showToast("Настройки сохранены");
+  showToast(canWrite() ? `Вы вошли как ${name}` : "Включён режим просмотра");
 }
 
 async function testSyncConnection() {
@@ -1502,10 +1673,17 @@ async function testSyncConnection() {
     const data = await res.json();
     if (token && data.permissions?.push) showToast("Подключение OK! Есть права на запись.");
     else if (token) showToast("Репозиторий найден, но у токена нет прав Contents: Read and write.");
-    else showToast("Репозиторий доступен для чтения (токен не указан).");
+    else showToast("Репозиторий доступен только для чтения (нет токена).");
   } catch (e) {
     showToast("Проверка не удалась: " + e.message);
   }
+}
+
+/* ---------- Lightbox ---------- */
+function openLightbox(src) {
+  if (!src) return;
+  $("lightboxImg").src = src;
+  $("lightboxModal").classList.remove("hidden");
 }
 
 /* ---------- Backup JSON ---------- */
@@ -1519,6 +1697,7 @@ async function exportProject() {
 }
 
 async function importProject(file) {
+  if (!requireWriteAccess()) return;
   try {
     const data = JSON.parse(await file.text());
     if (!Array.isArray(data.characters) || !Array.isArray(data.posts)) throw new Error("Неверный формат файла");
@@ -1543,12 +1722,19 @@ document.querySelectorAll(".close-modal").forEach((b) => b.addEventListener("cli
     if (e.target.id === id) e.target.classList.add("hidden");
   })
 );
+$("lightboxCloseBtn").onclick = () => $("lightboxModal").classList.add("hidden");
+$("lightboxModal").addEventListener("click", (e) => {
+  if (e.target.id === "lightboxModal") $("lightboxModal").classList.add("hidden");
+});
 
 $("newPostTopBtn").onclick = () => openPostModal(null, currentView === "profile" ? activeProfileId : null);
 $("addCharacterBtn").onclick = () => openCharacterModal();
 $("addCharacterRail").onclick = () => openCharacterModal();
 $("quickPostBtn").onclick = quickPublish;
 $("quickAuthorSelect").addEventListener("change", updateQuickComposerAvatar);
+$("detailReplyAuthor").addEventListener("change", updateDetailReplyAvatar);
+$("detailReplySubmitBtn").onclick = submitDetailReply;
+$("detailBackBtn").onclick = () => setView(previousView === "profile" && activeProfileId ? "profile" : "feed");
 
 $("characterForm").addEventListener("submit", saveCharacter);
 $("postForm").addEventListener("submit", savePost);
@@ -1622,6 +1808,22 @@ $("quickClearImage").onclick = () => {
   $("quickClearImage").classList.add("hidden");
 };
 
+$("detailReplyImage").addEventListener("change", async (e) => {
+  try {
+    detailReplyImg = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
+    $("detailReplyImageName").textContent = e.target.files[0]?.name || "";
+    $("detailClearReplyImage").classList.toggle("hidden", !detailReplyImg);
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+$("detailClearReplyImage").onclick = () => {
+  detailReplyImg = "";
+  $("detailReplyImage").value = "";
+  $("detailReplyImageName").textContent = "";
+  $("detailClearReplyImage").classList.add("hidden");
+};
+
 $("profileBackBtn").onclick = () => setView("feed");
 $("profileEditBtn").onclick = () => openCharacterModal(activeProfileId);
 $("profileWriteBtn").onclick = () => openPostModal(null, activeProfileId);
@@ -1649,29 +1851,67 @@ document.querySelectorAll("[data-char-filter]").forEach((b) =>
   })
 );
 
-function handlePostActions(e) {
-  const reply = e.target.closest("[data-reply-post]");
-  if (reply) return openPostModal(null, null, reply.dataset.replyPost);
-  const repost = e.target.closest("[data-repost-post]");
-  if (repost) return openRepostModal(repost.dataset.repostPost);
-  const like = e.target.closest("[data-like-post]");
-  if (like) return likePost(like.dataset.likePost);
-  const edit = e.target.closest("[data-edit-post]");
-  if (edit) return openPostModal(edit.dataset.editPost);
-  const del = e.target.closest("[data-delete-post]");
-  if (del) return deletePost(del.dataset.deletePost);
-  const exp = e.target.closest("[data-export-post]");
-  if (exp) return openExportModal(exp.dataset.exportPost);
-}
-$("feedList").addEventListener("click", (e) => {
+function handlePostContainerClick(e) {
+  const zoom = e.target.closest("[data-zoom-img]");
+  if (zoom) {
+    e.stopPropagation();
+    openLightbox(zoom.getAttribute("src") || zoom.dataset.zoomImg);
+    return;
+  }
   const profile = e.target.closest("[data-open-profile]");
   if (profile) {
+    e.stopPropagation();
     openProfile(profile.dataset.openProfile);
     return;
   }
-  handlePostActions(e);
-});
-$("profileFeed").addEventListener("click", handlePostActions);
+  const reply = e.target.closest("[data-reply-post]");
+  if (reply) {
+    e.stopPropagation();
+    if (!canWrite()) openPostDetail(reply.dataset.replyPost);
+    else openPostModal(null, null, reply.dataset.replyPost);
+    return;
+  }
+  const repost = e.target.closest("[data-repost-post]");
+  if (repost) {
+    e.stopPropagation();
+    openRepostModal(repost.dataset.repostPost);
+    return;
+  }
+  const like = e.target.closest("[data-like-post]");
+  if (like) {
+    e.stopPropagation();
+    likePost(like.dataset.likePost);
+    return;
+  }
+  const edit = e.target.closest("[data-edit-post]");
+  if (edit) {
+    e.stopPropagation();
+    openPostModal(edit.dataset.editPost);
+    return;
+  }
+  const del = e.target.closest("[data-delete-post]");
+  if (del) {
+    e.stopPropagation();
+    deletePost(del.dataset.deletePost);
+    return;
+  }
+  const exp = e.target.closest("[data-export-post]");
+  if (exp) {
+    e.stopPropagation();
+    openExportModal(exp.dataset.exportPost);
+    return;
+  }
+  const openPost = e.target.closest("[data-open-post]");
+  if (openPost) {
+    openPostDetail(openPost.dataset.openPost);
+  }
+}
+
+$("feedList").addEventListener("click", handlePostContainerClick);
+$("profileFeed").addEventListener("click", handlePostContainerClick);
+$("detailThreadList").addEventListener("click", handlePostContainerClick);
+$("detailCommentsList").addEventListener("click", handlePostContainerClick);
+
 $("miniCharacters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-open-profile]");
   if (b) openProfile(b.dataset.openProfile);
@@ -1706,9 +1946,14 @@ $("refreshRemoteBtn").onclick = () => pullFromGitHub();
 $("testSyncBtn").onclick = testSyncConnection;
 $("clearTokenBtn").onclick = () => {
   settings.ghToken = "";
+  settings.authorName = "";
+  settings.dirty = false;
   $("ghTokenInput").value = "";
+  $("authorNameInput").value = "";
   saveSettings();
-  showToast("Токен удалён из браузера");
+  $("syncModal").classList.add("hidden");
+  render();
+  showToast("Вы вышли в режим просмотра");
 };
 
 $("exportAllBtn").onclick = exportProject;
