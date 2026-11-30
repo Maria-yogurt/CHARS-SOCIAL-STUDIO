@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-11-30T18:10:47.127Z",
+  "updatedAt": "2026-11-30T18:11:12.099Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -32,7 +32,7 @@
       "following": 19,
       "shared": false,
       "owner": "Машаш!",
-      "updatedAt": "2026-11-30T18:10:22.344Z",
+      "updatedAt": "2026-11-30T18:11:00.912Z",
       "followingIds": [
         "f696e8bb-e79c-4745-a013-825d3b810379",
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78"
@@ -720,8 +720,8 @@
       "reposts": 55,
       "views": 9856,
       "comments": 76,
-      "image": "",
-      "updatedAt": "2026-11-30T18:06:13.240Z"
+      "image": "data/images/pt-220d62cb-7-mx3l3pmr.jpg",
+      "updatedAt": "2026-11-30T18:11:00.912Z"
     },
     {
       "id": "26dbd9c8-aaec-49a2-994f-42dcb87dae0b",
