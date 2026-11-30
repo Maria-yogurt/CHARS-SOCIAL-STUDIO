@@ -10,7 +10,7 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Social Studio">
+      <a class="brand" href="#" aria-label="На главную ленту">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
             <path d="M23.643 4.937c-.835.37-1.732.62-2.675.733a4.67 4.67 0 0 0 2.048-2.578 9.3 9.3 0 0 1-2.958 1.13 4.66 4.66 0 0 0-7.938 4.25 13.229 13.229 0 0 1-9.602-4.868c-.4.69-.63 1.49-.63 2.342A4.66 4.66 0 0 0 3.96 9.824a4.647 4.647 0 0 1-2.11-.583v.06a4.66 4.66 0 0 0 3.737 4.568 4.692 4.692 0 0 1-2.104.08 4.661 4.661 0 0 0 4.352 3.234 9.348 9.348 0 0 1-5.786 1.995c-.376 0-.747-.022-1.112-.065a13.175 13.175 0 0 0 7.14 2.093c8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602a9.47 9.47 0 0 0 2.323-2.41z"/>
@@ -48,6 +48,7 @@
           </div>
         </div>
 
+        <button class="subtle-button" id="sidebarHelpBtn">ⓘ Памятка по сайту</button>
         <button class="subtle-button" id="exportAllBtn">↓ Экспорт JSON</button>
         <button class="subtle-button hidden" id="importBtn">↑ Импорт JSON</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -57,7 +58,7 @@
 
     <main class="main-area">
       <header class="mobile-header">
-        <a class="brand" href="#">
+        <a class="brand" href="#" aria-label="На главную ленту">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
               <path d="M23.643 4.937c-.835.37-1.732.62-2.675.733a4.67 4.67 0 0 0 2.048-2.578 9.3 9.3 0 0 1-2.958 1.13 4.66 4.66 0 0 0-7.938 4.25 13.229 13.229 0 0 1-9.602-4.868c-.4.69-.63 1.49-.63 2.342A4.66 4.66 0 0 0 3.96 9.824a4.647 4.647 0 0 1-2.11-.583v.06a4.66 4.66 0 0 0 3.737 4.568 4.692 4.692 0 0 1-2.104.08 4.661 4.661 0 0 0 4.352 3.234 9.348 9.348 0 0 1-5.786 1.995c-.376 0-.747-.022-1.112-.065a13.175 13.175 0 0 0 7.14 2.093c8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602a9.47 9.47 0 0 0 2.323-2.41z"/>
@@ -66,6 +67,7 @@
           <strong>social studio</strong>
         </a>
         <div class="mobile-header-actions">
+          <button class="icon-button" id="mobileHelpBtn" aria-label="Памятка" title="Памятка">?</button>
           <button class="icon-button" id="mobileThemeBtn" aria-label="Переключить тему" title="Сменить тему">☾</button>
           <button class="icon-button" id="mobileMenuBtn" aria-label="Открыть меню">☰</button>
         </div>
@@ -188,9 +190,10 @@
           <p id="profileBio"></p>
           <div class="profile-counts">
             <span><b id="profilePostsCount">0</b> публикаций</span>
-            <span><b id="profileFollowing">0</b> читает</span>
-            <span><b id="profileFollowers">0</b> читателей</span>
+            <button type="button" class="count-link" id="profileFollowingBtn"><b id="profileFollowing">0</b> в читаемых</button>
+            <button type="button" class="count-link" id="profileFollowersBtn"><b id="profileFollowers">0</b> читателей</button>
           </div>
+          <button type="button" class="followed-by-line" id="profileFollowedByLine"></button>
         </div>
         <div class="profile-tabs">
           <button class="active" data-profile-filter="all">Публикации</button>
@@ -249,9 +252,13 @@
           <label>Отображаемое имя<input id="characterName" maxlength="50" required placeholder="Например, Александр"></label>
           <label>Имя пользователя<input id="characterHandle" maxlength="30" placeholder="@username"></label>
           <label class="span-two">Описание профиля<textarea id="characterBio" rows="3" maxlength="200" placeholder="Пара слов о персонаже..."></textarea></label>
-          <label>Читатели<input id="characterFollowers" type="number" min="0" value="0"></label>
-          <label>Читает<input id="characterFollowing" type="number" min="0" value="0"></label>
+          <label>Читатели (число)<input id="characterFollowers" type="number" min="0" value="0"></label>
+          <label>Читает (число)<input id="characterFollowing" type="number" min="0" value="0"></label>
         </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="characterPrivate">
+          <span>Закрытый аккаунт (с замочком 🔒, посты скрыты от гостей без входа)</span>
+        </label>
         <label class="checkbox-row">
           <input type="checkbox" id="characterShared">
           <span>Общий персонаж (другие авторы тоже могут редактировать и писать от его лица)</span>
@@ -264,6 +271,51 @@
           </div>
         </div>
       </form>
+    </section>
+  </div>
+
+  <!-- Модалка подписок персонажа -->
+  <div class="modal-backdrop hidden" id="connectionsModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="connectionsModalTitle">
+      <div class="modal-header">
+        <h2 id="connectionsModalTitle">Связи персонажа</h2>
+        <button class="icon-button close-modal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="export-style-bar">
+        <button type="button" class="style-pill active" data-conn-tab="following">Читает</button>
+        <button type="button" class="style-pill" data-conn-tab="followers">Читатели</button>
+      </div>
+      <div id="connectionsList" class="connections-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="outline-button close-modal">Закрыть</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Модалка памятки (для мобильных и ПК) -->
+  <div class="modal-backdrop hidden" id="helpModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-header">
+        <h2 id="helpModalTitle">Памятка по сайту</h2>
+        <button class="icon-button close-modal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="help-modal-blocks">
+        <div class="guide-block">
+          <strong>Комментарии</strong>
+          <p>Нажмите на любой пост, чтобы открыть его полностью и увидеть ответы под ним. Авторы могут отвечать прямо внутри ветки.</p>
+        </div>
+        <div class="guide-block">
+          <strong>Как публиковать свои записи</strong>
+          <p>Откройте «🔑 Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
+        </div>
+        <div class="guide-block">
+          <strong>Как получить доступ</strong>
+          <p>Токен доступа для записи запрашивается у владельца этого архива. Без токена сайт работает только на чтение.</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="primary-button close-modal">Понятно</button>
+      </div>
     </section>
   </div>
 
