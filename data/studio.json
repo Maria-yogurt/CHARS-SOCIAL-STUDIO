@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-03T09:54:52.348Z",
+  "updatedAt": "2026-12-03T10:30:41.229Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -825,6 +825,22 @@
       "views": 119,
       "comments": 3,
       "image": ""
+    },
+    {
+      "id": "c9177728-f258-4ca2-ab64-f61004f01308",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "Много думал...\nПонял!\nЧто ничего не понял...\nснова думаю...\nА ЗАЧЕМ НА ТЕАТРАЛЬНОМ ВЫСШАЯ МАТЕМАТИКА?",
+      "date": "2026-09-29T10:29:00.000Z",
+      "type": "post",
+      "likes": 3701,
+      "reposts": 39,
+      "views": 6789,
+      "comments": 33,
+      "images": [
+        "data/images/pt-c9177728-f-mx7ez1kv-1.jpg"
+      ],
+      "image": "data/images/pt-c9177728-f-mx7ez1kv-1.jpg",
+      "updatedAt": "2026-12-03T10:30:29.383Z"
     }
   ],
   "deleted": {
