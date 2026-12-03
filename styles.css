@@ -289,7 +289,6 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.7; }
 .attachment-name { font-size: 11px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .composer-actions .primary-button { margin-left: auto; }
 
-/* Мини-превью нескольких фото при создании поста */
 .thumb-strip {
   display: flex;
   gap: 8px;
@@ -321,7 +320,6 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.7; }
   place-items: center;
 }
 
-/* Поиск по ленте */
 .search-bar {
   display: flex;
   align-items: center;
@@ -438,7 +436,6 @@ select {
 }
 .rich-link:hover { text-decoration: underline; }
 
-/* 1 фото — целиком без обрезки */
 .post-image {
   display: block;
   width: auto;
@@ -453,7 +450,6 @@ select {
   cursor: zoom-in;
 }
 
-/* 2-4 фото — плитка */
 .media-grid {
   display: grid;
   gap: 3px;
@@ -603,7 +599,6 @@ select {
 .mini-character strong { display: flex; align-items: center; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mini-character span:not(.lock-badge):not(.verified-badge) { display: block; font-size: 11px; color: var(--muted); }
 
-/* Блочная подсказка */
 .note-card, .help-modal-blocks { display: grid; gap: 12px; }
 .note-card { padding: 15px 16px; }
 .guide-block {
@@ -627,6 +622,27 @@ select {
   font-weight: 700;
 }
 .char-filter-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Группировка персонажей по авторам для гостей */
+.character-groups { display: grid; gap: 26px; }
+.character-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.character-group-head h2 { font-size: 15px; font-weight: 800; margin: 0; color: var(--ink); }
+.character-group-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
 
 .character-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .character-card { padding: 18px; border-radius: 16px; display: flex; flex-direction: column; }
@@ -695,7 +711,6 @@ select {
 }
 .followed-by-line:hover { color: var(--accent); }
 
-/* Вкладка Медиа в профиле */
 .profile-media-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
