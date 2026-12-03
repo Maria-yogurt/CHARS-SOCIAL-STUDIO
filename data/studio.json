@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-03T10:32:16.670Z",
+  "updatedAt": "2026-12-03T10:33:23.972Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -857,6 +857,22 @@
       ],
       "image": "data/images/pt-6f838723-c-mx7f12w4-1.jpg",
       "updatedAt": "2026-12-03T10:32:04.135Z"
+    },
+    {
+      "id": "f94f717e-43a9-481a-9872-102658ec9ada",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "(◠‿◠)\nА мне подарили милую заколачку!",
+      "date": "2026-09-03T04:32:00.000Z",
+      "type": "post",
+      "likes": 7701,
+      "reposts": 45,
+      "views": 8956,
+      "comments": 59,
+      "images": [
+        "data/images/pt-f94f717e-4-mx7f2j7o-1.jpg"
+      ],
+      "image": "data/images/pt-f94f717e-4-mx7f2j7o-1.jpg",
+      "updatedAt": "2026-12-03T10:33:12.551Z"
     }
   ],
   "deleted": {
