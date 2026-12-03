@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T09:19:54.166Z",
+  "updatedAt": "2026-12-03T09:20:45.001Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -799,14 +799,14 @@
       "id": "0c3c6335-1409-4ea3-8204-79b976af47b0",
       "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "text": "ну и че это блять\nоставил пачку без присмотра на ровных 10 минут",
-      "date": "2026-12-03T09:19:42.710Z",
-      "updatedAt": "2026-12-03T09:19:42.710Z",
+      "date": "2026-10-18T09:19:00.000Z",
+      "updatedAt": "2026-12-03T09:20:33.423Z",
       "type": "post",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
-      "image": "data/images/pt-0c3c6335-1-mx7cg0ni.jpg"
+      "likes": 93,
+      "reposts": 1,
+      "views": 111,
+      "comments": 10,
+      "image": "data/images/pt-0c3c6335-1-mx7ch3t1.jpg"
     }
   ],
   "deleted": {
