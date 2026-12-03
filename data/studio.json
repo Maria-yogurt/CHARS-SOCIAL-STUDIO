@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T07:27:29.055Z",
+  "updatedAt": "2026-12-03T07:29:12.090Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -760,14 +760,14 @@
       "id": "b01aaf90-166c-4c49-a30a-eb8dea02334d",
       "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
       "text": "греется бедний",
-      "date": "2026-12-03T07:18:00.000Z",
+      "date": "2026-12-02T15:18:00.000Z",
       "type": "post",
       "likes": 892,
       "reposts": 22,
       "views": 2756,
       "comments": 19,
       "image": "data/images/pt-b01aaf90-1-mx7857k8.jpg",
-      "updatedAt": "2026-12-03T07:19:19.878Z"
+      "updatedAt": "2026-12-03T07:29:01.590Z"
     },
     {
       "id": "dd928bc4-8507-4d5b-9fed-f8e64d7db493",
