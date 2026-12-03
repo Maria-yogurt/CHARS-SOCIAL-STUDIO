@@ -2243,4 +2243,68 @@ function handlePostContainerClick(e) {
 
 $("feedList").addEventListener("click", handlePostContainerClick);
 $("profileFeed").addEventListener("click", handlePostContainerClick);
-$("detailThreadL
+$("detailThreadList").addEventListener("click", handlePostContainerClick);
+$("detailCommentsList").addEventListener("click", handlePostContainerClick);
+
+$("miniCharacters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open-profile]");
+  if (b) openProfile(b.dataset.openProfile);
+});
+$("characterGrid").addEventListener("click", (e) => {
+  const profile = e.target.closest("[data-open-profile]");
+  if (profile) {
+    openProfile(profile.dataset.openProfile);
+    return;
+  }
+  const edit = e.target.closest("[data-edit-character]");
+  if (edit) openCharacterModal(edit.dataset.editCharacter);
+  const write = e.target.closest("[data-write-character]");
+  if (write) openPostModal(null, write.dataset.writeCharacter);
+});
+
+$("exportModal").addEventListener("click", async (e) => {
+  const pill = e.target.closest("[data-export-style]");
+  if (!pill) return;
+  exportStyle = pill.dataset.exportStyle;
+  await refreshExportPreview();
+});
+$("exportDownloadBtn").onclick = () => {
+  if (!exportBlob || !exportPostId) return;
+  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
+  showToast("Скриншот скачан!");
+};
+
+$("openSyncModalBtn").onclick = openSyncModal;
+$("syncNowBtn").onclick = () => pushToGitHub();
+$("refreshRemoteBtn").onclick = () => pullFromGitHub();
+$("testSyncBtn").onclick = testSyncConnection;
+$("clearTokenBtn").onclick = () => {
+  settings.ghToken = "";
+  settings.authorName = "";
+  settings.dirty = false;
+  $("ghTokenInput").value = "";
+  $("authorNameInput").value = "";
+  saveSettings();
+  $("syncModal").classList.add("hidden");
+  render();
+  showToast("Вы вышли в режим просмотра");
+};
+
+$("exportAllBtn").onclick = exportProject;
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").addEventListener("change", (e) => {
+  if (e.target.files[0]) importProject(e.target.files[0]);
+  e.target.value = "";
+});
+$("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
+
+/* ---------- Init ---------- */
+(async () => {
+  applyTheme(getTheme());
+  loadSettings();
+  updateSyncUI();
+  await loadLocalState();
+  render();
+  setView("feed");
+  await pullFromGitHub({ silent: true });
+})();
