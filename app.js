@@ -2578,4 +2578,115 @@ function handlePostContainerClick(e) {
     copyDirectUrl(`?post=${encodeURIComponent(share.dataset.sharePost)}`, "Ссылка на пост скопирована!");
     return;
   }
-  const reply = e.target.closest("[data-reply-po
+  const reply = e.target.closest("[data-reply-post]");
+  if (reply) {
+    e.stopPropagation();
+    if (!canWrite()) openPostDetail(reply.dataset.replyPost);
+    else openPostModal(null, null, reply.dataset.replyPost);
+    return;
+  }
+  const repost = e.target.closest("[data-repost-post]");
+  if (repost) {
+    e.stopPropagation();
+    openRepostModal(repost.dataset.repostPost);
+    return;
+  }
+  const like = e.target.closest("[data-like-post]");
+  if (like) {
+    e.stopPropagation();
+    likePost(like.dataset.likePost);
+    return;
+  }
+  const edit = e.target.closest("[data-edit-post]");
+  if (edit) {
+    e.stopPropagation();
+    openPostModal(edit.dataset.editPost);
+    return;
+  }
+  const del = e.target.closest("[data-delete-post]");
+  if (del) {
+    e.stopPropagation();
+    deletePost(del.dataset.deletePost);
+    return;
+  }
+  const exp = e.target.closest("[data-export-post]");
+  if (exp) {
+    e.stopPropagation();
+    openExportModal(exp.dataset.exportPost);
+    return;
+  }
+  const openPost = e.target.closest("[data-open-post]");
+  if (openPost) {
+    openPostDetail(openPost.dataset.openPost);
+  }
+}
+
+$("feedList").addEventListener("click", handlePostContainerClick);
+$("profileFeed").addEventListener("click", handlePostContainerClick);
+$("detailThreadList").addEventListener("click", handlePostContainerClick);
+$("detailCommentsList").addEventListener("click", handlePostContainerClick);
+$("profileBio").addEventListener("click", handleRichLinkClick);
+
+$("miniCharacters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open-profile]");
+  if (b) openProfile(b.dataset.openProfile);
+});
+$("characterGrid").addEventListener("click", (e) => {
+  const profile = e.target.closest("[data-open-profile]");
+  if (profile) {
+    openProfile(profile.dataset.openProfile);
+    return;
+  }
+  const edit = e.target.closest("[data-edit-character]");
+  if (edit) openCharacterModal(edit.dataset.editCharacter);
+  const write = e.target.closest("[data-write-character]");
+  if (write) openPostModal(null, write.dataset.writeCharacter);
+});
+
+$("exportModal").addEventListener("click", async (e) => {
+  const pill = e.target.closest("[data-export-style]");
+  if (!pill) return;
+  exportStyle = pill.dataset.exportStyle;
+  await refreshExportPreview();
+});
+$("exportDownloadBtn").onclick = () => {
+  if (!exportBlob || !exportPostId) return;
+  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
+  showToast("Скриншот скачан!");
+};
+
+$("openSyncModalBtn").onclick = openSyncModal;
+$("syncNowBtn").onclick = () => pushToGitHub();
+$("refreshRemoteBtn").onclick = () => pullFromGitHub();
+$("testSyncBtn").onclick = testSyncConnection;
+$("clearTokenBtn").onclick = () => {
+  settings.ghToken = "";
+  settings.authorName = "";
+  settings.dirty = false;
+  $("ghTokenInput").value = "";
+  $("authorNameInput").value = "";
+  saveSettings();
+  $("syncModal").classList.add("hidden");
+  render();
+  showToast("Вы вышли в режим просмотра");
+};
+
+$("exportAllBtn").onclick = exportProject;
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").addEventListener("change", (e) => {
+  if (e.target.files[0]) importProject(e.target.files[0]);
+  e.target.value = "";
+});
+$("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
+
+/* ---------- Init ---------- */
+(async () => {
+  applyTheme(getTheme());
+  loadSettings();
+  updateSyncUI();
+  await loadLocalState();
+  render();
+  setView("feed");
+  tryHandleInitialUrl();
+  await pullFromGitHub({ silent: true });
+})();
