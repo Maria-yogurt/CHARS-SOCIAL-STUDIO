@@ -19,11 +19,19 @@ const SVG_PATHS = {
   views: "M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z",
   screen: "M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17l-1.24-1.35A2 2 0 0 0 14.12 3H9.88a2 2 0 0 0-1.47.65L7.17 5H4zm8 3.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5zm0 2A2.5 2.5 0 1 0 14.5 13 2.5 2.5 0 0 0 12 10.5z",
   pin: "M7 4.5C7 3.12 8.12 2 9.5 2h5C15.88 2 17 3.12 17 4.5c0 .75-.34 1.43-.88 1.88l.88 5.12 2 2v1.5h-6v6l-1 1-1-1v-6H5v-1.5l2-2 .88-5.12C7.34 5.93 7 5.25 7 4.5z",
-  lock: "M17.5 10H17V7c0-2.76-2.24-5-5-5S7 4.24 7 7v3h-.5C5.12 10 4 11.12 4 12.5v7C4 20.88 5.12 22 6.5 22h11c1.38 0 2.5-1.12 2.5-2.5v-7c0-1.38-1.12-2.5-2.5-2.5zM9 7c0-1.65 1.35-3 3-3s3 1.35 3 3v3H9V7z"
+  lock: "M17.5 10H17V7c0-2.76-2.24-5-5-5S7 4.24 7 7v3h-.5C5.12 10 4 11.12 4 12.5v7C4 20.88 5.12 22 6.5 22h11c1.38 0 2.5-1.12 2.5-2.5v-7c0-1.38-1.12-2.5-2.5-2.5zM9 7c0-1.65 1.35-3 3-3s3 1.35 3 3v3H9V7z",
+  link: "M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24zm2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42z",
+  verifiedSeal: "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z",
+  verifiedCheck: "M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"
 };
 
 const iconSvg = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SVG_PATHS[key]}"/></svg>`;
+const verifiedBadgeHtml = (c) =>
+  c?.isVerified
+    ? `<span class="verified-badge" title="Верифицированный аккаунт"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1d9bf0" d="${SVG_PATHS.verifiedSeal}"/><path fill="#ffffff" d="${SVG_PATHS.verifiedCheck}"/></svg></span>`
+    : "";
 const lockBadgeHtml = (c) => (c?.isPrivate ? `<span class="lock-badge" title="Закрытый аккаунт">${iconSvg("lock")}</span>` : "");
+const badgesHtml = (c) => `${verifiedBadgeHtml(c)}${lockBadgeHtml(c)}`;
 
 let state = { characters: [], posts: [], deleted: { characters: [], posts: [] } };
 let settings = { authorName: "", ghToken: "", autoSync: false, dirty: false };
@@ -33,17 +41,22 @@ let previousView = "feed";
 let savedScroll = { feed: 0, profile: 0 };
 let activeFilter = "all";
 let activeCharFilter = "all";
+let searchQuery = "";
 let activeProfileId = null;
 let activeProfileFilter = "all";
 let activeDetailPostId = null;
 let connectionsCharId = null;
 let connectionsTab = "following";
+let handledInitialUrl = false;
 
-let quickImage = "";
-let detailReplyImg = "";
+let quickImages = [];
+let detailReplyImages = [];
 let characterAvatar = "";
 let characterBanner = "";
-let postImage = "";
+let postImages = [];
+
+let lightboxImages = [];
+let lightboxIndex = 0;
 
 let exportPostId = null;
 let exportStyle = "twitter-light";
@@ -63,6 +76,54 @@ const handleValue = (v) => {
   const s = (v || "").trim().replace(/^@+/, "").replace(/\s+/g, "_");
   return s ? "@" + s : "@user";
 };
+
+function getPostImages(p) {
+  if (!p) return [];
+  if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean).slice(0, 4);
+  if (p.image) return [p.image];
+  return [];
+}
+
+/* ---------- Rich Text (@mentions & #hashtags) ---------- */
+const RICH_TOKEN_RE = /(^|[^\p{L}\p{N}_])([@#][\p{L}\p{N}_]{1,50})/gu;
+
+function formatRichTextHtml(text = "") {
+  const src = String(text);
+  let out = "";
+  let last = 0;
+  for (const m of src.matchAll(RICH_TOKEN_RE)) {
+    const prefix = m[1];
+    const token = m[2];
+    const start = m.index;
+    out += escapeHtml(src.slice(last, start + prefix.length));
+    if (token.startsWith("@")) {
+      out += `<button type="button" class="rich-link" data-mention="${escapeHtml(token)}">${escapeHtml(token)}</button>`;
+    } else {
+      out += `<button type="button" class="rich-link" data-hashtag="${escapeHtml(token)}">${escapeHtml(token)}</button>`;
+    }
+    last = start + m[0].length;
+  }
+  out += escapeHtml(src.slice(last));
+  return out.replace(/\n/g, "<br>");
+}
+
+function splitRichLine(lineText = "") {
+  const src = String(lineText);
+  const parts = [];
+  let last = 0;
+  for (const m of src.matchAll(RICH_TOKEN_RE)) {
+    const prefix = m[1];
+    const token = m[2];
+    const start = m.index;
+    const before = src.slice(last, start + prefix.length);
+    if (before) parts.push({ text: before, accent: false });
+    parts.push({ text: token, accent: true });
+    last = start + m[0].length;
+  }
+  const tail = src.slice(last);
+  if (tail) parts.push({ text: tail, accent: false });
+  return parts;
+}
 
 /* ---------- Theme ---------- */
 function getTheme() {
@@ -183,6 +244,37 @@ function resizeImageFile(file, maxW, maxH, quality = 0.86) {
     reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
     reader.readAsDataURL(file);
   });
+}
+
+async function addFilesToImageList(files, targetArr) {
+  const list = [...(files || [])];
+  if (!list.length) return;
+  const free = 4 - targetArr.length;
+  if (free <= 0) {
+    showToast("Можно прикрепить максимум 4 фотографии.");
+    return;
+  }
+  if (list.length > free) showToast(`Добавлены первые ${free} фото (максимум 4 в одном посте).`);
+  for (const f of list.slice(0, free)) {
+    const dataUrl = await resizeImageFile(f, 1400, 1400, 0.86);
+    if (dataUrl) targetArr.push(dataUrl);
+  }
+}
+
+function renderThumbStrip(containerId, arr, scope) {
+  const el = $(containerId);
+  if (!el) return;
+  if (!arr.length) {
+    el.innerHTML = "";
+    el.classList.add("hidden");
+    return;
+  }
+  el.classList.remove("hidden");
+  el.innerHTML = arr
+    .map(
+      (src, i) => `<div class="thumb-item"><img src="${escapeHtml(displayImgSrc(src))}" alt=""><button type="button" class="thumb-remove" data-remove-thumb="${scope}:${i}" aria-label="Убрать фото">×</button></div>`
+    )
+    .join("");
 }
 
 /* ---------- IndexedDB Storage ---------- */
@@ -342,6 +434,7 @@ async function pullFromGitHub({ silent = false } = {}) {
     }
     await persistLocal();
     render();
+    tryHandleInitialUrl();
     if (!silent) showToast("Данные обновлены из GitHub");
     return true;
   } catch (e) {
@@ -376,12 +469,13 @@ async function pushToGitHub({ silent = false } = {}) {
     const baseTreeSha = (await commitRes.json()).tree.sha;
 
     const treeEntries = [];
+    let imgCounter = 0;
     const uploadDataUrl = async (dataUrl, prefix, itemId) => {
       if (!dataUrl || !dataUrl.startsWith("data:image/")) return dataUrl;
       const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
       if (!match) return dataUrl;
       const ext = match[1] === "png" ? "png" : "jpg";
-      const filePath = `data/images/${prefix}-${itemId.slice(0, 10)}-${Date.now().toString(36)}.${ext}`;
+      const filePath = `data/images/${prefix}-${itemId.slice(0, 10)}-${Date.now().toString(36)}-${(++imgCounter).toString(36)}.${ext}`;
       const blobRes = await ghApi("/git/blobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -399,10 +493,19 @@ async function pushToGitHub({ silent = false } = {}) {
       if (c.banner?.startsWith("data:image/")) c.banner = await uploadDataUrl(c.banner, "bn", c.id);
     }
     for (const p of merged.posts) {
-      if (p.image?.startsWith("data:image/")) p.image = await uploadDataUrl(p.image, "pt", p.id);
+      if (Array.isArray(p.images) && p.images.length) {
+        for (let i = 0; i < p.images.length; i++) {
+          if (p.images[i]?.startsWith("data:image/")) {
+            p.images[i] = await uploadDataUrl(p.images[i], "pt", p.id);
+          }
+        }
+        p.image = p.images[0] || "";
+      } else if (p.image?.startsWith("data:image/")) {
+        p.image = await uploadDataUrl(p.image, "pt", p.id);
+      }
     }
 
-    const jsonPayload = JSON.stringify({ app: "Social Studio", version: 3, updatedAt: new Date().toISOString(), ...merged }, null, 2);
+    const jsonPayload = JSON.stringify({ app: "Social Studio", version: 4, updatedAt: new Date().toISOString(), ...merged }, null, 2);
     const jsonBlobRes = await ghApi("/git/blobs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -469,7 +572,7 @@ function updateSyncUI(mode = "") {
   const btn = $("syncNowBtn");
   const writable = canWrite();
 
-  $("currentOwnerBadge").textContent = writable ? `Автор: ${currentAuthor()}` : "Только чтение (без входа)";
+  $("currentOwnerBadge").textContent = writable ? `Автор: ${currentAuthor()}` : "Чтение";
   dot.classList.remove("dirty", "error", "readonly");
 
   if (mode === "saving") {
@@ -510,6 +613,33 @@ function updatePermissionsUI() {
   $("addCharacterBtn").classList.toggle("hidden", !writable || currentView !== "characters");
   $("addCharacterRail").classList.toggle("hidden", !writable);
   $("importBtn").classList.toggle("hidden", !writable);
+}
+
+/* ---------- Direct URLs & Clipboard ---------- */
+async function copyDirectUrl(queryString, label = "Ссылка скопирована") {
+  const url = `${location.origin}${location.pathname}${queryString}`;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      showToast(label);
+      return;
+    }
+  } catch (_) {}
+  window.prompt("Скопируйте ссылку:", url);
+}
+
+function tryHandleInitialUrl() {
+  if (handledInitialUrl) return;
+  const params = new URLSearchParams(location.search);
+  const postId = params.get("post");
+  const charId = params.get("char");
+  if (postId && postById(postId)) {
+    handledInitialUrl = true;
+    openPostDetail(postId);
+  } else if (charId && personById(charId)) {
+    handledInitialUrl = true;
+    openProfile(charId);
+  }
 }
 
 /* ---------- UI Helpers ---------- */
@@ -602,7 +732,7 @@ function renderMiniCharacters() {
     state.characters
       .slice(0, 6)
       .map(
-        (c) => `<button class="mini-character" data-open-profile="${c.id}">${avatarHtml(c)}<div style="min-width:0"><strong>${escapeHtml(c.name)}${lockBadgeHtml(c)}</strong><span>${escapeHtml(handleValue(c.handle))}${c.owner ? " · " + escapeHtml(c.owner) : ""}</span></div></button>`
+        (c) => `<button class="mini-character" data-open-profile="${c.id}">${avatarHtml(c)}<div style="min-width:0"><strong>${escapeHtml(c.name)}${badgesHtml(c)}</strong><span>${escapeHtml(handleValue(c.handle))}${c.owner ? " · " + escapeHtml(c.owner) : ""}</span></div></button>`
       )
       .join("") || `<div style="font-size:11px;color:var(--muted)">Пока никого нет</div>`;
 }
@@ -637,6 +767,21 @@ function renderCharacterOptions() {
   }
 }
 
+function renderPostImagesHtml(images, postId) {
+  if (!images.length) return "";
+  if (images.length === 1) {
+    const src = displayImgSrc(images[0]);
+    return `<img class="post-image" src="${escapeHtml(src)}" alt="Изображение к публикации" data-zoom-post="${postId}" data-zoom-idx="0" onerror="window.__imgFallback(this,'${escapeHtml(images[0])}')">`;
+  }
+  return `<div class="media-grid media-grid-${images.length}">
+    ${images
+      .map(
+        (img, idx) => `<img src="${escapeHtml(displayImgSrc(img))}" alt="Фото ${idx + 1}" data-zoom-post="${postId}" data-zoom-idx="${idx}" onerror="window.__imgFallback(this,'${escapeHtml(img)}')">`
+      )
+      .join("")}
+  </div>`;
+}
+
 function renderQuotedCard(quoteId) {
   const q = postById(quoteId);
   if (!q) return `<div class="quoted-card"><div class="quoted-missing">Цитируемая публикация была удалена.</div></div>`;
@@ -644,14 +789,21 @@ function renderQuotedCard(quoteId) {
   if (!canViewPrivateCharacter(qc)) {
     return `<div class="quoted-card"><div class="quoted-missing">🔒 Публикация из закрытого аккаунта.</div></div>`;
   }
+  const qImages = getPostImages(q);
+  let qMediaHtml = "";
+  if (qImages.length === 1) {
+    qMediaHtml = `<img class="quoted-image" src="${escapeHtml(displayImgSrc(qImages[0]))}" alt="" data-zoom-post="${q.id}" data-zoom-idx="0" onerror="window.__imgFallback(this,'${escapeHtml(qImages[0])}')">`;
+  } else if (qImages.length > 1) {
+    qMediaHtml = renderPostImagesHtml(qImages, q.id);
+  }
   return `<div class="quoted-card" data-open-post="${q.id}">
     <div class="quoted-head">
       ${avatarHtml(qc, "avatar-sm")}
-      <strong>${escapeHtml(qc.name)}${lockBadgeHtml(qc)}</strong>
+      <strong>${escapeHtml(qc.name)}${badgesHtml(qc)}</strong>
       <span>${escapeHtml(handleValue(qc.handle))} · ${escapeHtml(formatDate(q.date))}</span>
     </div>
-    <div class="quoted-text">${escapeHtml(q.text).replace(/\n/g, "<br>")}</div>
-    ${q.image ? `<img class="quoted-image" src="${escapeHtml(displayImgSrc(q.image))}" alt="" data-zoom-img="${escapeHtml(displayImgSrc(q.image))}" onerror="window.__imgFallback(this,'${escapeHtml(q.image)}')">` : ""}
+    <div class="quoted-text">${formatRichTextHtml(q.text)}</div>
+    ${qMediaHtml}
   </div>`;
 }
 
@@ -673,7 +825,7 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
   const ownerChar = isPureRepost ? reposter : c;
   const editable = canEditCharacter(ownerChar);
   const pinnedHere = ownerChar?.pinnedPostId === entry.id;
-  const imgSrc = p.image ? displayImgSrc(p.image) : "";
+  const images = getPostImages(p);
   const parentPost = p.replyToId ? postById(p.replyToId) : null;
   const parentAuthor = parentPost ? personById(parentPost.authorId) : null;
 
@@ -699,7 +851,7 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
       <div class="post-body">
         <div class="post-head">
           <div class="post-author-inline">
-            <button class="author-link" data-open-profile="${c.id}"><strong>${escapeHtml(c.name)}</strong>${lockBadgeHtml(c)}</button>
+            <button class="author-link" data-open-profile="${c.id}"><strong>${escapeHtml(c.name)}</strong>${badgesHtml(c)}</button>
             <span>${escapeHtml(handleValue(c.handle))}</span>
           </div>
           ${!isFocused ? `<time class="post-time">${escapeHtml(formatDate(p.date))}</time>` : ""}
@@ -707,8 +859,8 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
         </div>
         ${showReplyContext && !isChild && parentAuthor ? `<div class="replying-to">В ответ <b>${escapeHtml(handleValue(parentAuthor.handle))}</b></div>` : ""}
         ${p.type === "reply" && !parentAuthor ? `<span class="post-type">ОТВЕТ</span>` : ""}
-        <div class="post-text">${escapeHtml(p.text).replace(/\n/g, "<br>")}</div>
-        ${p.image ? `<img class="post-image" src="${escapeHtml(imgSrc)}" alt="Изображение к публикации" data-zoom-img="${escapeHtml(imgSrc)}" onerror="window.__imgFallback(this,'${escapeHtml(p.image)}')">` : ""}
+        <div class="post-text">${formatRichTextHtml(p.text)}</div>
+        ${renderPostImagesHtml(images, p.id)}
         ${p.quoteOfId ? renderQuotedCard(p.quoteOfId) : ""}
         ${isFocused ? `<div class="detail-date-line">${escapeHtml(formatFullDate(p.date))}</div>` : ""}
         <div class="post-stats">
@@ -718,6 +870,7 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
           <span class="stat-btn views-stat" title="Просмотры">${iconSvg("views")}<span>${viewTotal}</span></span>
           <div class="post-actions">
             ${showPinBtn && editable ? `<button class="${pinnedHere ? "pin-active" : ""}" data-pin-post="${entry.id}" title="${pinnedHere ? "Открепить" : "Закрепить в профиле"}">${iconSvg("pin")}<span>${pinnedHere ? "Открепить" : "Закрепить"}</span></button>` : ""}
+            <button data-share-post="${p.id}" title="Скопировать прямую ссылку">${iconSvg("link")}</button>
             <button class="screen-btn" data-export-post="${entry.id}" title="Сделать скриншот поста">${iconSvg("screen")}<span>Скрин</span></button>
             ${editable ? `<button class="danger-action" data-delete-post="${entry.id}">Удалить</button>` : ""}
           </div>
@@ -725,6 +878,28 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
       </div>
     </div>
   </article>`;
+}
+
+function matchesSearch(entry, q) {
+  if (!q) return true;
+  const needle = q.toLowerCase();
+  const isPureRepost = entry.type === "repost" && entry.repostOfId;
+  const p = isPureRepost ? postById(entry.repostOfId) : entry;
+  if (!p) return false;
+  const c = personById(p.authorId);
+  const quoted = p.quoteOfId ? postById(p.quoteOfId) : null;
+  const qChar = quoted ? personById(quoted.authorId) : null;
+  const hay = [
+    p.text || "",
+    c?.name || "",
+    handleValue(c?.handle || ""),
+    quoted?.text || "",
+    qChar?.name || "",
+    handleValue(qChar?.handle || "")
+  ]
+    .join(" ")
+    .toLowerCase();
+  return hay.includes(needle);
 }
 
 function renderFeed() {
@@ -735,9 +910,12 @@ function renderFeed() {
   if (author !== "all") {
     posts = posts.filter((p) => p.authorId === author);
   }
-  if (activeFilter === "all") {
+  if (searchQuery.trim()) {
+    posts = posts.filter((p) => matchesSearch(p, searchQuery.trim()));
+  } else if (activeFilter === "all") {
     posts = posts.filter((p) => !(p.replyToId && allById.has(p.replyToId) && p.type !== "repost"));
-  } else if (activeFilter === "posts") {
+  }
+  if (activeFilter === "posts") {
     posts = posts.filter((p) => p.type !== "reply");
   } else if (activeFilter === "replies") {
     posts = posts.filter((p) => p.type === "reply");
@@ -747,8 +925,12 @@ function renderFeed() {
 
   if (!posts.length) {
     const writable = canWrite();
-    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>${state.posts.length ? "Здесь пока пусто" : "Лента пока пуста"}</strong><p>${
-      writable
+    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>${
+      searchQuery.trim() ? "Ничего не найдено" : state.posts.length ? "Здесь пока пусто" : "Лента пока пуста"
+    }</strong><p>${
+      searchQuery.trim()
+        ? `По запросу «${escapeHtml(searchQuery)}» записей нет.`
+        : writable
         ? state.characters.length
           ? "Создайте первую публикацию — она появится в этой ленте."
           : "Сначала добавьте персонажа, от имени которого можно будет публиковать записи."
@@ -760,6 +942,15 @@ function renderFeed() {
   }
 
   $("feedList").innerHTML = posts.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("");
+}
+
+function setSearchQuery(q) {
+  searchQuery = q;
+  $("feedSearchInput").value = q;
+  $("clearSearchBtn").classList.toggle("hidden", !q);
+  if (currentView !== "feed") setView("feed");
+  else renderFeed();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------- Post Detail View ---------- */
@@ -850,7 +1041,10 @@ function renderPostDetail() {
   const editable = myCharacters();
   const canReplyInline = canWrite() && editable.length > 0;
   $("detailReplyBox").classList.toggle("hidden", !canReplyInline);
-  if (canReplyInline) updateDetailReplyAvatar();
+  if (canReplyInline) {
+    updateDetailReplyAvatar();
+    renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
+  }
 
   const repliesHtml = renderReplyTree(focused.id, true);
   const replyCount = countRealReplies(focused.id);
@@ -890,13 +1084,14 @@ async function submitDetailReply() {
     reposts: 0,
     views: 0,
     comments: 0,
-    image: detailReplyImg
+    images: [...detailReplyImages],
+    image: detailReplyImages[0] || ""
   });
   $("detailReplyText").value = "";
-  detailReplyImg = "";
+  detailReplyImages = [];
   $("detailReplyImage").value = "";
   $("detailReplyImageName").textContent = "";
-  $("detailClearReplyImage").classList.add("hidden");
+  renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
   await markChanged();
   render();
   showToast("Ответ добавлен");
@@ -920,7 +1115,7 @@ function renderCharacters() {
           <div class="character-card-top">
             <button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button>
             <div style="min-width:0">
-              <h3><button class="author-link" data-open-profile="${c.id}">${escapeHtml(c.name)}${lockBadgeHtml(c)}</button></h3>
+              <h3><button class="author-link" data-open-profile="${c.id}">${escapeHtml(c.name)}${badgesHtml(c)}</button></h3>
               <span class="handle">${escapeHtml(handleValue(c.handle))}</span>
               <span class="owner-badge ${isMine ? "mine" : ""}">${escapeHtml(ownerLabel)}</span>
             </div>
@@ -974,9 +1169,9 @@ function renderProfile() {
 
   $("profileBanner").style.backgroundImage = c.banner ? `url("${displayImgSrc(c.banner)}")` : "";
   $("profileAvatar").innerHTML = avatarHtml(c, "profile-avatar");
-  $("profileName").innerHTML = `${escapeHtml(c.name)}${lockBadgeHtml(c)}`;
+  $("profileName").innerHTML = `${escapeHtml(c.name)}${badgesHtml(c)}`;
   $("profileHandle").textContent = handleValue(c.handle);
-  $("profileBio").textContent = c.bio || "";
+  $("profileBio").innerHTML = formatRichTextHtml(c.bio || "");
 
   const posts = state.posts.filter((p) => p.authorId === c.id);
   const studioFollowing = getStudioFollowing(c.id);
@@ -998,7 +1193,27 @@ function renderProfile() {
   }
 
   if (!canViewPrivateCharacter(c)) {
-    $("profileFeed").innerHTML = `<div class="empty-state" style="margin:16px"><div class="empty-icon">🔒</div><strong>Этот аккаунт закрыт</strong><p>Публикации видны только авторам. Войдите через «🔑 Вход / GitHub», чтобы просматривать закрытый профиль.</p></div>`;
+    $("profileFeed").innerHTML = `<div class="empty-state" style="margin:16px"><div class="empty-icon">🔒</div><strong>Этот аккаунт закрыт</strong><p>Публикации видны только авторам. Войдите через «Вход / GitHub», чтобы просматривать закрытый профиль.</p></div>`;
+    return;
+  }
+
+  if (activeProfileFilter === "media") {
+    const mediaPosts = posts
+      .filter((p) => p.type !== "repost" && getPostImages(p).length > 0)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    if (!mediaPosts.length) {
+      $("profileFeed").innerHTML = `<div class="empty-state" style="margin:16px"><strong>Пока нет фотографий</strong><p>Фотографии из публикаций ${escapeHtml(c.name)} появятся здесь.</p></div>`;
+      return;
+    }
+    $("profileFeed").innerHTML = `<div class="profile-media-grid">${mediaPosts
+      .map((p) => {
+        const imgs = getPostImages(p);
+        return `<button type="button" class="profile-media-tile" data-open-post="${p.id}">
+          <img src="${escapeHtml(displayImgSrc(imgs[0]))}" alt="" onerror="window.__imgFallback(this,'${escapeHtml(imgs[0])}')">
+          ${imgs.length > 1 ? `<span class="media-multi-badge">${imgs.length}</span>` : ""}
+        </button>`;
+      })
+      .join("")}</div>`;
     return;
   }
 
@@ -1063,7 +1278,7 @@ function renderConnectionsList() {
           <button type="button" class="connection-person" data-jump-profile="${other.id}">
             ${avatarHtml(other)}
             <div style="min-width:0">
-              <strong>${escapeHtml(other.name)}${lockBadgeHtml(other)}</strong>
+              <strong>${escapeHtml(other.name)}${badgesHtml(other)}</strong>
               <span>${escapeHtml(handleValue(other.handle))}</span>
             </div>
           </button>
@@ -1089,7 +1304,7 @@ function renderConnectionsList() {
           <button type="button" class="connection-person" data-jump-profile="${other.id}">
             ${avatarHtml(other)}
             <div style="min-width:0">
-              <strong>${escapeHtml(other.name)}${lockBadgeHtml(other)}</strong>
+              <strong>${escapeHtml(other.name)}${badgesHtml(other)}</strong>
               <span>${escapeHtml(handleValue(other.handle))}</span>
             </div>
           </button>
@@ -1131,7 +1346,7 @@ async function togglePinPost(entryId) {
 /* ---------- Modals: Character, Post, Reply & Repost ---------- */
 function requireWriteAccess() {
   if (canWrite()) return true;
-  showToast("Режим просмотра: войдите через «🔑 Вход / GitHub» (имя + токен).");
+  showToast("Режим просмотра: войдите через «Вход / GitHub» (имя + токен).");
   return false;
 }
 
@@ -1149,6 +1364,7 @@ function openCharacterModal(id = null) {
   $("characterBio").value = c?.bio || "";
   $("characterFollowers").value = c?.followers ?? 0;
   $("characterFollowing").value = c?.following ?? 0;
+  $("characterVerified").checked = !!c?.isVerified;
   $("characterPrivate").checked = !!c?.isPrivate;
   $("characterShared").checked = !!c?.shared;
 
@@ -1222,7 +1438,8 @@ function openPostModal(id = null, authorId = null, replyToId = null) {
   $("postComments").value = p?.comments ?? 0;
   const charObj = personById(chosenAuthor);
   $("postPinned").checked = Boolean(p && charObj?.pinnedPostId === p.id);
-  postImage = p?.image || "";
+
+  postImages = [...getPostImages(p)];
   updatePostImageUI();
   updateReplyContextUI(finalReplyId);
 
@@ -1232,8 +1449,12 @@ function openPostModal(id = null, authorId = null, replyToId = null) {
 }
 
 function updatePostImageUI() {
-  $("postImageLabel").textContent = postImage ? "Изображение прикреплено — выбрать другое" : "Прикрепить изображение";
-  $("clearPostImageBtn").classList.toggle("hidden", !postImage);
+  $("postImageLabel").textContent = postImages.length >= 4
+    ? "Прикреплено максимум (4 фото)"
+    : postImages.length
+    ? `Прикрепить ещё фото (${postImages.length}/4)`
+    : "Прикрепить изображения (до 4)";
+  renderThumbStrip("postImagePreviews", postImages, "post");
 }
 
 function toLocalInput(value) {
@@ -1257,6 +1478,7 @@ async function saveCharacter(e) {
     banner: characterBanner,
     followers: Math.max(0, Number($("characterFollowers").value) || 0),
     following: Math.max(0, Number($("characterFollowing").value) || 0),
+    isVerified: $("characterVerified").checked,
     isPrivate: $("characterPrivate").checked,
     shared: $("characterShared").checked,
     owner: existing?.owner || currentAuthor(),
@@ -1296,7 +1518,8 @@ async function savePost(e) {
     reposts: Math.max(0, Number($("postReposts").value) || 0),
     views: Math.max(0, Number($("postViews").value) || 0),
     comments: Math.max(0, Number($("postComments").value) || 0),
-    image: postImage,
+    images: [...postImages],
+    image: postImages[0] || "",
     updatedAt: now
   };
   if (!data.text) {
@@ -1350,12 +1573,14 @@ async function quickPublish() {
     reposts: 0,
     views: 0,
     comments: 0,
-    image: quickImage
+    images: [...quickImages],
+    image: quickImages[0] || ""
   });
   $("quickPostText").value = "";
-  quickImage = "";
+  quickImages = [];
+  $("quickPostImage").value = "";
   $("quickImageName").textContent = "";
-  $("quickClearImage").classList.add("hidden");
+  renderThumbStrip("quickImagePreviews", quickImages, "quick");
   await markChanged();
   render();
   showToast("Публикация добавлена в ленту");
@@ -1418,6 +1643,7 @@ async function createRepost({ asQuote }) {
       reposts: 0,
       views: 0,
       comments: 0,
+      images: [],
       image: ""
     });
   } else {
@@ -1573,6 +1799,53 @@ function drawCanvasIcon(ctx, pathData, x, y, size, color) {
   ctx.restore();
 }
 
+function drawCanvasVerified(ctx, x, y, size) {
+  drawCanvasIcon(ctx, SVG_PATHS.verifiedSeal, x, y, size, "#1d9bf0");
+  drawCanvasIcon(ctx, SVG_PATHS.verifiedCheck, x, y, size, "#ffffff");
+}
+
+function drawImageCover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawMediaCollageOnCanvas(ctx, imgs, x, y, totalW, totalH, radius, borderCol) {
+  if (!imgs.length) return;
+  const gap = 5;
+  ctx.save();
+  drawRoundRect(ctx, x, y, totalW, totalH, radius);
+  ctx.clip();
+
+  if (imgs.length === 1) {
+    ctx.drawImage(imgs[0], x, y, totalW, totalH);
+  } else if (imgs.length === 2) {
+    const colW = (totalW - gap) / 2;
+    drawImageCover(ctx, imgs[0], x, y, colW, totalH);
+    drawImageCover(ctx, imgs[1], x + colW + gap, y, colW, totalH);
+  } else if (imgs.length === 3) {
+    const colW = (totalW - gap) / 2;
+    const rowH = (totalH - gap) / 2;
+    drawImageCover(ctx, imgs[0], x, y, colW, totalH);
+    drawImageCover(ctx, imgs[1], x + colW + gap, y, colW, rowH);
+    drawImageCover(ctx, imgs[2], x + colW + gap, y + rowH + gap, colW, rowH);
+  } else {
+    const colW = (totalW - gap) / 2;
+    const rowH = (totalH - gap) / 2;
+    drawImageCover(ctx, imgs[0], x, y, colW, rowH);
+    drawImageCover(ctx, imgs[1], x + colW + gap, y, colW, rowH);
+    drawImageCover(ctx, imgs[2], x, y + rowH + gap, colW, rowH);
+    drawImageCover(ctx, imgs[3], x + colW + gap, y + rowH + gap, colW, rowH);
+  }
+  ctx.restore();
+
+  drawRoundRect(ctx, x, y, totalW, totalH, radius);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = borderCol;
+  ctx.stroke();
+}
+
 function wrapText(ctx, text, maxWidth, font) {
   ctx.font = font;
   const result = [];
@@ -1610,6 +1883,15 @@ function wrapText(ctx, text, maxWidth, font) {
   return result;
 }
 
+function drawRichLine(ctx, line, x, y, pal) {
+  let lx = x;
+  for (const seg of splitRichLine(line)) {
+    ctx.fillStyle = seg.accent ? pal.accent : pal.ink;
+    ctx.fillText(seg.text, lx, y);
+    lx += ctx.measureText(seg.text).width;
+  }
+}
+
 async function renderPostToBlob(entryId, styleKey) {
   const entry = postById(entryId);
   if (!entry) return null;
@@ -1639,12 +1921,18 @@ async function renderPostToBlob(entryId, styleKey) {
     ? wrapText(ctx, quotedPost.text, contentW - 44, `20px ${pal.font}`).slice(0, 6)
     : [];
 
-  const [image, avatar, quoteAvatar, quoteImage] = await Promise.all([
-    p.image ? loadImgForCanvas(p.image) : null,
+  const mainImageSrcs = getPostImages(p);
+  const quoteImageSrcs = quotedPost ? getPostImages(quotedPost) : [];
+
+  const [loadedMainImgs, avatar, quoteAvatar, loadedQuoteImgs] = await Promise.all([
+    Promise.all(mainImageSrcs.map(loadImgForCanvas)),
     c.avatar ? loadImgForCanvas(c.avatar) : null,
     quotedPost && quotedAuthor?.avatar ? loadImgForCanvas(quotedAuthor.avatar) : null,
-    quotedPost?.image ? loadImgForCanvas(quotedPost.image) : null
+    Promise.all(quoteImageSrcs.map(loadImgForCanvas))
   ]);
+
+  const validMainImgs = loadedMainImgs.filter(Boolean);
+  const validQuoteImgs = loadedQuoteImgs.filter(Boolean);
 
   const repostBannerH = isPureRepost ? 36 : 0;
   const headerH = 74;
@@ -1654,27 +1942,33 @@ async function renderPostToBlob(entryId, styleKey) {
 
   let drawImgW = 0;
   let drawImgH = 0;
-  if (image) {
-    const imgScale = Math.min(contentW / image.width, 640 / image.height);
-    drawImgW = Math.round(image.width * imgScale);
-    drawImgH = Math.round(image.height * imgScale);
+  if (validMainImgs.length === 1) {
+    const imgScale = Math.min(contentW / validMainImgs[0].width, 640 / validMainImgs[0].height);
+    drawImgW = Math.round(validMainImgs[0].width * imgScale);
+    drawImgH = Math.round(validMainImgs[0].height * imgScale);
+  } else if (validMainImgs.length > 1) {
+    drawImgW = contentW;
+    drawImgH = validMainImgs.length === 2 ? 360 : 440;
   }
-  const imgBlockH = image ? drawImgH + 24 : 0;
+  const imgBlockH = validMainImgs.length ? drawImgH + 24 : 0;
 
   let drawQuoteImgW = 0;
   let drawQuoteImgH = 0;
   const quoteMaxImgW = contentW - 40;
-  if (quoteImage) {
-    const qScale = Math.min(quoteMaxImgW / quoteImage.width, 360 / quoteImage.height);
-    drawQuoteImgW = Math.round(quoteImage.width * qScale);
-    drawQuoteImgH = Math.round(quoteImage.height * qScale);
+  if (validQuoteImgs.length === 1) {
+    const qScale = Math.min(quoteMaxImgW / validQuoteImgs[0].width, 360 / validQuoteImgs[0].height);
+    drawQuoteImgW = Math.round(validQuoteImgs[0].width * qScale);
+    drawQuoteImgH = Math.round(validQuoteImgs[0].height * qScale);
+  } else if (validQuoteImgs.length > 1) {
+    drawQuoteImgW = quoteMaxImgW;
+    drawQuoteImgH = validQuoteImgs.length === 2 ? 260 : 320;
   }
 
   let qH = 0;
   let quoteBoxH = 0;
   if (quotedPost && quotedAuthor) {
     const quoteTextOffset = quoteLines.length ? 20 + quoteLines.length * 29 : 12;
-    const quoteImgOffset = quoteImage ? (quoteLines.length ? -8 : 0) + drawQuoteImgH + 20 : -4;
+    const quoteImgOffset = validQuoteImgs.length ? (quoteLines.length ? -8 : 0) + drawQuoteImgH + 20 : -4;
     qH = 46 + quoteTextOffset + quoteImgOffset;
     quoteBoxH = qH + 18;
   }
@@ -1713,8 +2007,7 @@ async function renderPostToBlob(entryId, styleKey) {
   ctx.fill();
   ctx.clip();
   if (avatar) {
-    const scale = Math.max(56 / avatar.width, 56 / avatar.height);
-    ctx.drawImage(avatar, avX - (avatar.width * scale) / 2, avY - (avatar.height * scale) / 2, avatar.width * scale, avatar.height * scale);
+    drawImageCover(ctx, avatar, avX - 28, avY - 28, 56, 56);
   } else {
     ctx.fillStyle = pal.avatarInk;
     ctx.font = `bold 20px ${pal.font}`;
@@ -1729,9 +2022,13 @@ async function renderPostToBlob(entryId, styleKey) {
   ctx.fillStyle = pal.ink;
   ctx.font = `bold 22px ${pal.font}`;
   ctx.fillText(c.name, innerPad + 72, topY + 23);
+  let badgeX = innerPad + 78 + ctx.measureText(c.name).width;
+  if (c.isVerified) {
+    drawCanvasVerified(ctx, badgeX, topY + 4, 21);
+    badgeX += 24;
+  }
   if (c.isPrivate) {
-    const nameW = ctx.measureText(c.name).width;
-    drawCanvasIcon(ctx, SVG_PATHS.lock, innerPad + 78 + nameW, topY + 5, 19, pal.muted);
+    drawCanvasIcon(ctx, SVG_PATHS.lock, badgeX, topY + 5, 19, pal.muted);
   }
   ctx.fillStyle = pal.muted;
   ctx.font = `17px ${pal.font}`;
@@ -1759,24 +2056,15 @@ async function renderPostToBlob(entryId, styleKey) {
     y += 10;
   }
 
-  ctx.fillStyle = pal.ink;
   ctx.font = textFont;
   for (const line of lines) {
-    ctx.fillText(line, innerPad, y + 24);
+    drawRichLine(ctx, line, innerPad, y + 24, pal);
     y += lineH;
   }
 
-  if (image) {
+  if (validMainImgs.length) {
     const imgY = y + 14;
-    ctx.save();
-    drawRoundRect(ctx, innerPad, imgY, drawImgW, drawImgH, 16);
-    ctx.clip();
-    ctx.drawImage(image, innerPad, imgY, drawImgW, drawImgH);
-    ctx.restore();
-    drawRoundRect(ctx, innerPad, imgY, drawImgW, drawImgH, 16);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = pal.cardBorder;
-    ctx.stroke();
+    drawMediaCollageOnCanvas(ctx, validMainImgs, innerPad, imgY, drawImgW, drawImgH, 16, pal.cardBorder);
     y = imgY + drawImgH + 10;
   }
 
@@ -1798,8 +2086,7 @@ async function renderPostToBlob(entryId, styleKey) {
     ctx.fill();
     ctx.clip();
     if (quoteAvatar) {
-      const sc = Math.max(26 / quoteAvatar.width, 26 / quoteAvatar.height);
-      ctx.drawImage(quoteAvatar, qAvX - (quoteAvatar.width * sc) / 2, qAvY - (quoteAvatar.height * sc) / 2, quoteAvatar.width * sc, quoteAvatar.height * sc);
+      drawImageCover(ctx, quoteAvatar, qAvX - 13, qAvY - 13, 26, 26);
     } else {
       ctx.fillStyle = pal.avatarInk;
       ctx.font = `bold 11px ${pal.font}`;
@@ -1814,10 +2101,13 @@ async function renderPostToBlob(entryId, styleKey) {
     ctx.fillStyle = pal.ink;
     ctx.font = `bold 17px ${pal.font}`;
     ctx.fillText(quotedAuthor.name, innerPad + 54, qY + 33);
-    const qNameW = ctx.measureText(quotedAuthor.name).width;
-    let qHandleOffset = 56 + qNameW;
+    let qHandleOffset = 58 + ctx.measureText(quotedAuthor.name).width;
     if (quotedAuthor.isPrivate) {
-      drawCanvasIcon(ctx, SVG_PATHS.lock, innerPad + qHandleOffset + 2, qY + 19, 15, pal.muted);
+      drawCanvasIcon(ctx, SVG_PATHS.lock, innerPad + qHandleOffset, qY + 19, 15, pal.muted);
+      qHandleOffset += 18;
+    }
+    if (quotedAuthor.isVerified) {
+      drawCanvasVerified(ctx, innerPad + qHandleOffset, qY + 18, 17);
       qHandleOffset += 20;
     }
     ctx.fillStyle = pal.muted;
@@ -1827,28 +2117,18 @@ async function renderPostToBlob(entryId, styleKey) {
     let qInnerY = qY + 46;
     if (quoteLines.length) {
       qInnerY += 20;
-      ctx.fillStyle = pal.ink;
       ctx.font = `20px ${pal.font}`;
       for (const ql of quoteLines) {
-        ctx.fillText(ql, innerPad + 20, qInnerY);
+        drawRichLine(ctx, ql, innerPad + 20, qInnerY, pal);
         qInnerY += 29;
       }
     } else {
       qInnerY += 12;
     }
 
-    if (quoteImage) {
+    if (validQuoteImgs.length) {
       const qImgY = qInnerY - (quoteLines.length ? 8 : 0);
-      const qImgX = innerPad + 20;
-      ctx.save();
-      drawRoundRect(ctx, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH, 12);
-      ctx.clip();
-      ctx.drawImage(quoteImage, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH);
-      ctx.restore();
-      drawRoundRect(ctx, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH, 12);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = pal.cardBorder;
-      ctx.stroke();
+      drawMediaCollageOnCanvas(ctx, validQuoteImgs, innerPad + 20, qImgY, drawQuoteImgW, drawQuoteImgH, 12, pal.cardBorder);
     }
 
     y = qY + qH + 6;
@@ -1951,10 +2231,23 @@ async function testSyncConnection() {
   }
 }
 
-/* ---------- Lightbox ---------- */
-function openLightbox(src) {
-  if (!src) return;
-  $("lightboxImg").src = src;
+/* ---------- Lightbox (с перелистыванием) ---------- */
+function showLightboxSlide() {
+  if (!lightboxImages.length) return;
+  const raw = lightboxImages[lightboxIndex];
+  $("lightboxImg").src = displayImgSrc(raw);
+  const multi = lightboxImages.length > 1;
+  $("lightboxPrev").classList.toggle("hidden", !multi);
+  $("lightboxNext").classList.toggle("hidden", !multi);
+}
+
+function openLightboxForPost(postId, idx = 0) {
+  const p = postById(postId);
+  const imgs = getPostImages(p);
+  if (!imgs.length) return;
+  lightboxImages = imgs;
+  lightboxIndex = Math.max(0, Math.min(idx, imgs.length - 1));
+  showLightboxSlide();
   $("lightboxModal").classList.remove("hidden");
 }
 
@@ -1962,7 +2255,7 @@ function openLightbox(src) {
 async function exportProject() {
   await persistLocal();
   downloadBlob(
-    new Blob([JSON.stringify({ app: "Social Studio", version: 3, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" }),
+    new Blob([JSON.stringify({ app: "Social Studio", version: 4, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" }),
     "social-studio-backup.json"
   );
   showToast("Резервная копия подготовлена");
@@ -2007,6 +2300,16 @@ document.querySelectorAll(".close-modal").forEach((b) => b.addEventListener("cli
   })
 );
 $("lightboxCloseBtn").onclick = () => $("lightboxModal").classList.add("hidden");
+$("lightboxPrev").onclick = (e) => {
+  e.stopPropagation();
+  lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+  showLightboxSlide();
+};
+$("lightboxNext").onclick = (e) => {
+  e.stopPropagation();
+  lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+  showLightboxSlide();
+};
 $("lightboxModal").addEventListener("click", (e) => {
   if (e.target.id === "lightboxModal") $("lightboxModal").classList.add("hidden");
 });
@@ -2030,6 +2333,13 @@ $("detailReplyAuthor").addEventListener("change", (e) => {
 $("repostAuthorSelect").addEventListener("change", (e) => {
   rememberLastAuthor(e.target.value);
 });
+
+$("feedSearchInput").addEventListener("input", (e) => {
+  searchQuery = e.target.value;
+  $("clearSearchBtn").classList.toggle("hidden", !searchQuery);
+  renderFeed();
+});
+$("clearSearchBtn").onclick = () => setSearchQuery("");
 
 $("detailReplySubmitBtn").onclick = submitDetailReply;
 $("detailBackBtn").onclick = () => {
@@ -2082,53 +2392,61 @@ $("clearBannerBtn").onclick = () => {
 
 $("postImage").addEventListener("change", async (e) => {
   try {
-    postImage = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
+    await addFilesToImageList(e.target.files, postImages);
     updatePostImageUI();
   } catch (err) {
     showToast(err.message);
   }
+  e.target.value = "";
 });
-$("clearPostImageBtn").onclick = () => {
-  postImage = "";
-  $("postImage").value = "";
-  updatePostImageUI();
-};
 
 $("quickPostImage").addEventListener("change", async (e) => {
   try {
-    quickImage = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
-    $("quickImageName").textContent = e.target.files[0]?.name || "";
-    $("quickClearImage").classList.toggle("hidden", !quickImage);
+    await addFilesToImageList(e.target.files, quickImages);
+    renderThumbStrip("quickImagePreviews", quickImages, "quick");
+    $("quickImageName").textContent = quickImages.length ? `Фото: ${quickImages.length}/4` : "";
   } catch (err) {
     showToast(err.message);
   }
+  e.target.value = "";
 });
-$("quickClearImage").onclick = () => {
-  quickImage = "";
-  $("quickPostImage").value = "";
-  $("quickImageName").textContent = "";
-  $("quickClearImage").classList.add("hidden");
-};
 
 $("detailReplyImage").addEventListener("change", async (e) => {
   try {
-    detailReplyImg = await resizeImageFile(e.target.files[0], 1400, 1400, 0.86);
-    $("detailReplyImageName").textContent = e.target.files[0]?.name || "";
-    $("detailClearReplyImage").classList.toggle("hidden", !detailReplyImg);
+    await addFilesToImageList(e.target.files, detailReplyImages);
+    renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
+    $("detailReplyImageName").textContent = detailReplyImages.length ? `Фото: ${detailReplyImages.length}/4` : "";
   } catch (err) {
     showToast(err.message);
   }
+  e.target.value = "";
 });
-$("detailClearReplyImage").onclick = () => {
-  detailReplyImg = "";
-  $("detailReplyImage").value = "";
-  $("detailReplyImageName").textContent = "";
-  $("detailClearReplyImage").classList.add("hidden");
-};
+
+document.addEventListener("click", (e) => {
+  const rm = e.target.closest("[data-remove-thumb]");
+  if (!rm) return;
+  const [scope, idxStr] = rm.dataset.removeThumb.split(":");
+  const idx = Number(idxStr);
+  if (scope === "quick") {
+    quickImages.splice(idx, 1);
+    renderThumbStrip("quickImagePreviews", quickImages, "quick");
+    $("quickImageName").textContent = quickImages.length ? `Фото: ${quickImages.length}/4` : "";
+  } else if (scope === "post") {
+    postImages.splice(idx, 1);
+    updatePostImageUI();
+  } else if (scope === "detail") {
+    detailReplyImages.splice(idx, 1);
+    renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
+    $("detailReplyImageName").textContent = detailReplyImages.length ? `Фото: ${detailReplyImages.length}/4` : "";
+  }
+});
 
 $("profileBackBtn").onclick = () => {
   setView("feed");
   requestAnimationFrame(() => window.scrollTo(0, savedScroll.feed || 0));
+};
+$("profileShareBtn").onclick = () => {
+  if (activeProfileId) copyDirectUrl(`?char=${encodeURIComponent(activeProfileId)}`, "Ссылка на профиль скопирована!");
 };
 $("profileEditBtn").onclick = () => openCharacterModal(activeProfileId);
 $("profileWriteBtn").onclick = () => openPostModal(null, activeProfileId);
@@ -2179,11 +2497,32 @@ document.querySelectorAll("[data-char-filter]").forEach((b) =>
   })
 );
 
-function handlePostContainerClick(e) {
-  const zoom = e.target.closest("[data-zoom-img]");
-  if (zoom) {
+function handleRichLinkClick(e) {
+  const mention = e.target.closest("[data-mention]");
+  if (mention) {
     e.stopPropagation();
-    openLightbox(zoom.getAttribute("src") || zoom.dataset.zoomImg);
+    const targetHandle = mention.dataset.mention.toLowerCase();
+    const found = state.characters.find((c) => handleValue(c.handle).toLowerCase() === targetHandle);
+    if (found) openProfile(found.id);
+    else setSearchQuery(mention.dataset.mention);
+    return true;
+  }
+  const hashtag = e.target.closest("[data-hashtag]");
+  if (hashtag) {
+    e.stopPropagation();
+    setSearchQuery(hashtag.dataset.hashtag);
+    return true;
+  }
+  return false;
+}
+
+function handlePostContainerClick(e) {
+  if (handleRichLinkClick(e)) return;
+
+  const zoomPost = e.target.closest("[data-zoom-post]");
+  if (zoomPost) {
+    e.stopPropagation();
+    openLightboxForPost(zoomPost.dataset.zoomPost, Number(zoomPost.dataset.zoomIdx) || 0);
     return;
   }
   const profile = e.target.closest("[data-open-profile]");
@@ -2196,6 +2535,12 @@ function handlePostContainerClick(e) {
   if (pin) {
     e.stopPropagation();
     togglePinPost(pin.dataset.pinPost);
+    return;
+  }
+  const share = e.target.closest("[data-share-post]");
+  if (share) {
+    e.stopPropagation();
+    copyDirectUrl(`?post=${encodeURIComponent(share.dataset.sharePost)}`, "Ссылка на пост скопирована!");
     return;
   }
   const reply = e.target.closest("[data-reply-post]");
@@ -2245,6 +2590,7 @@ $("feedList").addEventListener("click", handlePostContainerClick);
 $("profileFeed").addEventListener("click", handlePostContainerClick);
 $("detailThreadList").addEventListener("click", handlePostContainerClick);
 $("detailCommentsList").addEventListener("click", handlePostContainerClick);
+$("profileBio").addEventListener("click", handleRichLinkClick);
 
 $("miniCharacters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-open-profile]");
@@ -2306,5 +2652,6 @@ $("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
   await loadLocalState();
   render();
   setView("feed");
+  tryHandleInitialUrl();
   await pullFromGitHub({ silent: true });
 })();
