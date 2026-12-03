@@ -970,7 +970,6 @@ function renderProfile() {
     followedByEl.textContent = editable ? "Настроить подписки и связи между персонажами →" : "Пока не в читаемых у персонажей студии";
   }
 
-  // Если профиль закрыт, а смотрит гость без токена
   if (!canViewPrivateCharacter(c)) {
     $("profileFeed").innerHTML = `<div class="empty-state" style="margin:16px"><div class="empty-icon">🔒</div><strong>Этот аккаунт закрыт</strong><p>Публикации видны только авторам. Войдите через «🔑 Вход / GitHub», чтобы просматривать закрытый профиль.</p></div>`;
     return;
@@ -1578,8 +1577,9 @@ async function renderPostToBlob(entryId, styleKey) {
 
   const parentPost = p.replyToId ? postById(p.replyToId) : null;
   const parentAuthor = parentPost ? personById(parentPost.authorId) : null;
-  const quotedPost = p.quoteOfId ? postById(p.quoteOfId) : null;
-  const quotedAuthor = quotedPost ? personById(quotedPost.authorId) || { name: "Unknown", handle: "user" } : null;
+  const rawQuotedPost = p.quoteOfId ? postById(p.quoteOfId) : null;
+  const quotedAuthor = rawQuotedPost ? personById(rawQuotedPost.authorId) || { name: "Unknown", handle: "user" } : null;
+  const quotedPost = rawQuotedPost && canViewPrivateCharacter(quotedAuthor) ? rawQuotedPost : null;
 
   const width = 900;
   const outerPad = 28;
@@ -1590,12 +1590,15 @@ async function renderPostToBlob(entryId, styleKey) {
 
   const textFont = `25px ${pal.font}`;
   const lines = wrapText(ctx, p.text || "", contentW, textFont);
-  const quoteLines = quotedPost ? wrapText(ctx, quotedPost.text || "", contentW - 44, `20px ${pal.font}`).slice(0, 6) : [];
+  const quoteLines = quotedPost && quotedPost.text
+    ? wrapText(ctx, quotedPost.text, contentW - 44, `20px ${pal.font}`).slice(0, 6)
+    : [];
 
-  const [image, avatar, quoteAvatar] = await Promise.all([
+  const [image, avatar, quoteAvatar, quoteImage] = await Promise.all([
     p.image ? loadImgForCanvas(p.image) : null,
     c.avatar ? loadImgForCanvas(c.avatar) : null,
-    quotedAuthor?.avatar ? loadImgForCanvas(quotedAuthor.avatar) : null
+    quotedPost && quotedAuthor?.avatar ? loadImgForCanvas(quotedAuthor.avatar) : null,
+    quotedPost?.image ? loadImgForCanvas(quotedPost.image) : null
   ]);
 
   const repostBannerH = isPureRepost ? 36 : 0;
@@ -1612,9 +1615,26 @@ async function renderPostToBlob(entryId, styleKey) {
     drawImgH = Math.round(image.height * imgScale);
   }
   const imgBlockH = image ? drawImgH + 24 : 0;
-  const quoteBoxH = quotedPost ? 72 + quoteLines.length * 29 + 18 : 0;
-  const footerH = 104;
 
+  let drawQuoteImgW = 0;
+  let drawQuoteImgH = 0;
+  const quoteMaxImgW = contentW - 40;
+  if (quoteImage) {
+    const qScale = Math.min(quoteMaxImgW / quoteImage.width, 360 / quoteImage.height);
+    drawQuoteImgW = Math.round(quoteImage.width * qScale);
+    drawQuoteImgH = Math.round(quoteImage.height * qScale);
+  }
+
+  let qH = 0;
+  let quoteBoxH = 0;
+  if (quotedPost && quotedAuthor) {
+    const quoteTextOffset = quoteLines.length ? 20 + quoteLines.length * 29 : 12;
+    const quoteImgOffset = quoteImage ? (quoteLines.length ? -8 : 0) + drawQuoteImgH + 20 : -4;
+    qH = 46 + quoteTextOffset + quoteImgOffset;
+    quoteBoxH = qH + 18;
+  }
+
+  const footerH = 104;
   const height = innerPad + repostBannerH + headerH + replyLineH + textHeight + imgBlockH + quoteBoxH + footerH + outerPad;
   canvas.width = width;
   canvas.height = height;
@@ -1717,7 +1737,6 @@ async function renderPostToBlob(entryId, styleKey) {
 
   if (quotedPost && quotedAuthor) {
     const qY = y + 12;
-    const qH = quoteBoxH - 18;
     drawRoundRect(ctx, innerPad, qY, contentW, qH, 14);
     ctx.fillStyle = pal.quoteBg;
     ctx.fill();
@@ -1760,13 +1779,33 @@ async function renderPostToBlob(entryId, styleKey) {
     ctx.font = `16px ${pal.font}`;
     ctx.fillText(" " + handleValue(quotedAuthor.handle), innerPad + qHandleOffset, qY + 33);
 
-    ctx.fillStyle = pal.ink;
-    ctx.font = `20px ${pal.font}`;
-    let qTextY = qY + 66;
-    for (const ql of quoteLines) {
-      ctx.fillText(ql, innerPad + 20, qTextY);
-      qTextY += 29;
+    let qInnerY = qY + 46;
+    if (quoteLines.length) {
+      qInnerY += 20;
+      ctx.fillStyle = pal.ink;
+      ctx.font = `20px ${pal.font}`;
+      for (const ql of quoteLines) {
+        ctx.fillText(ql, innerPad + 20, qInnerY);
+        qInnerY += 29;
+      }
+    } else {
+      qInnerY += 12;
     }
+
+    if (quoteImage) {
+      const qImgY = qInnerY - (quoteLines.length ? 8 : 0);
+      const qImgX = innerPad + 20;
+      ctx.save();
+      drawRoundRect(ctx, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH, 12);
+      ctx.clip();
+      ctx.drawImage(quoteImage, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH);
+      ctx.restore();
+      drawRoundRect(ctx, qImgX, qImgY, drawQuoteImgW, drawQuoteImgH, 12);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = pal.cardBorder;
+      ctx.stroke();
+    }
+
     y = qY + qH + 6;
   }
 
