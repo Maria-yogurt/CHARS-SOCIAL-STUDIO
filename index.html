@@ -131,8 +131,7 @@
           <div class="feed-toolbar">
             <div class="tabs">
               <button class="tab active" data-filter="all">Лента</button>
-              <button class="tab" data-filter="posts">Только посты</button>
-              <button class="tab" data-filter="replies">Все ответы</button>
+              <button class="tab" data-filter="replies">Ответы</button>
             </div>
             <select id="authorFilter" aria-label="Фильтр по автору"><option value="all">Все персонажи</option></select>
           </div>
@@ -236,7 +235,7 @@
 
       <!-- Персонажи -->
       <section id="charactersView" class="characters-view hidden">
-        <div class="char-filter-tabs">
+        <div class="char-filter-tabs hidden" id="charFilterTabs">
           <button class="char-filter-btn active" data-char-filter="all">Все</button>
           <button class="char-filter-btn" data-char-filter="mine">Мои</button>
           <button class="char-filter-btn" data-char-filter="others">Других авторов</button>
