@@ -29,6 +29,7 @@ let settings = { authorName: "", ghToken: "", autoSync: false, dirty: false };
 
 let currentView = "feed";
 let previousView = "feed";
+let savedScroll = { feed: 0, profile: 0 };
 let activeFilter = "all";
 let activeCharFilter = "all";
 let activeProfileId = null;
@@ -757,9 +758,13 @@ function openPostDetail(postId) {
     showToast("Этот аккаунт закрыт. Войдите как автор для просмотра.");
     return;
   }
-  if (currentView !== "detail") previousView = currentView;
+  if (currentView === "feed" || currentView === "profile") {
+    savedScroll[currentView] = window.scrollY;
+    previousView = currentView;
+  }
   activeDetailPostId = target.id;
   setView("detail");
+  window.scrollTo(0, 0);
 }
 
 function updateDetailReplyAvatar() {
@@ -921,10 +926,14 @@ function renderCharacters() {
 
 function openProfile(id) {
   if (!personById(id)) return;
+  if (currentView === "feed") {
+    savedScroll.feed = window.scrollY;
+  }
   activeProfileId = id;
   activeProfileFilter = "all";
   setView("profile");
   document.querySelectorAll("[data-profile-filter]").forEach((b) => b.classList.toggle("active", b.dataset.profileFilter === activeProfileFilter));
+  window.scrollTo(0, 0);
 }
 
 function renderProfile() {
@@ -1415,7 +1424,11 @@ async function deletePost(id) {
     }
   }
   await markChanged();
-  if (activeDetailPostId === id) setView(previousView || "feed");
+  if (activeDetailPostId === id) {
+    const target = previousView === "profile" && activeProfileId ? "profile" : "feed";
+    setView(target);
+    requestAnimationFrame(() => window.scrollTo(0, savedScroll[target] || 0));
+  }
   render();
   showToast("Удалено");
 }
@@ -1973,7 +1986,11 @@ $("quickPostBtn").onclick = quickPublish;
 $("quickAuthorSelect").addEventListener("change", updateQuickComposerAvatar);
 $("detailReplyAuthor").addEventListener("change", updateDetailReplyAvatar);
 $("detailReplySubmitBtn").onclick = submitDetailReply;
-$("detailBackBtn").onclick = () => setView(previousView === "profile" && activeProfileId ? "profile" : "feed");
+$("detailBackBtn").onclick = () => {
+  const target = previousView === "profile" && activeProfileId ? "profile" : "feed";
+  setView(target);
+  requestAnimationFrame(() => window.scrollTo(0, savedScroll[target] || 0));
+};
 
 $("characterForm").addEventListener("submit", saveCharacter);
 $("postForm").addEventListener("submit", savePost);
@@ -2063,7 +2080,10 @@ $("detailClearReplyImage").onclick = () => {
   $("detailClearReplyImage").classList.add("hidden");
 };
 
-$("profileBackBtn").onclick = () => setView("feed");
+$("profileBackBtn").onclick = () => {
+  setView("feed");
+  requestAnimationFrame(() => window.scrollTo(0, savedScroll.feed || 0));
+};
 $("profileEditBtn").onclick = () => openCharacterModal(activeProfileId);
 $("profileWriteBtn").onclick = () => openPostModal(null, activeProfileId);
 $("profileFollowingBtn").onclick = () => openConnectionsModal(activeProfileId, "following");
