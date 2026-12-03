@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T07:24:29.440Z",
+  "updatedAt": "2026-12-03T07:24:48.493Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -773,14 +773,14 @@
       "id": "dd928bc4-8507-4d5b-9fed-f8e64d7db493",
       "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
       "text": "красивое",
-      "date": "2026-12-03T07:23:00.000Z",
+      "date": "2026-12-03T09:23:00.000Z",
       "type": "post",
       "likes": 991,
       "reposts": 43,
       "views": 1287,
       "comments": 21,
-      "image": "data/images/pt-dd928bc4-8-mx78bljq.jpg",
-      "updatedAt": "2026-12-03T07:24:18.150Z"
+      "image": "data/images/pt-dd928bc4-8-mx78c07x.jpg",
+      "updatedAt": "2026-12-03T07:24:38.462Z"
     }
   ],
   "deleted": {
