@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-03T10:30:41.229Z",
+  "updatedAt": "2026-12-03T10:32:16.670Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -841,6 +841,22 @@
       ],
       "image": "data/images/pt-c9177728-f-mx7ez1kv-1.jpg",
       "updatedAt": "2026-12-03T10:30:29.383Z"
+    },
+    {
+      "id": "6f838723-cfca-4778-a01f-a04d6797c42b",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "Мяу-мяу!~\nฅ(=･ω･=)ฅ",
+      "date": "2026-12-03T06:30:00.000Z",
+      "type": "post",
+      "likes": 6879,
+      "reposts": 52,
+      "views": 7441,
+      "comments": 60,
+      "images": [
+        "data/images/pt-6f838723-c-mx7f12w4-1.jpg"
+      ],
+      "image": "data/images/pt-6f838723-c-mx7f12w4-1.jpg",
+      "updatedAt": "2026-12-03T10:32:04.135Z"
     }
   ],
   "deleted": {
