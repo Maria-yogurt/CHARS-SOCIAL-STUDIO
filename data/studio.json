@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T07:21:57.144Z",
+  "updatedAt": "2026-12-03T07:24:29.440Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -52,11 +52,12 @@
       "following": 46,
       "shared": false,
       "owner": "Машаш!",
-      "updatedAt": "2026-11-30T15:53:29.887Z",
+      "updatedAt": "2026-12-03T07:22:01.173Z",
       "followingIds": [
         "f696e8bb-e79c-4745-a013-825d3b810379",
         "86f2a0d1-da47-4dfc-8803-400f1507a86c",
-        "2aa989ee-d26f-4da5-9f60-23d22e112536"
+        "2aa989ee-d26f-4da5-9f60-23d22e112536",
+        "1123cf0c-91fb-4519-b30c-1d6fa1b80867"
       ]
     },
     {
@@ -767,6 +768,19 @@
       "comments": 19,
       "image": "data/images/pt-b01aaf90-1-mx7857k8.jpg",
       "updatedAt": "2026-12-03T07:19:19.878Z"
+    },
+    {
+      "id": "dd928bc4-8507-4d5b-9fed-f8e64d7db493",
+      "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "text": "красивое",
+      "date": "2026-12-03T07:23:00.000Z",
+      "type": "post",
+      "likes": 991,
+      "reposts": 43,
+      "views": 1287,
+      "comments": 21,
+      "image": "data/images/pt-dd928bc4-8-mx78bljq.jpg",
+      "updatedAt": "2026-12-03T07:24:18.150Z"
     }
   ],
   "deleted": {
