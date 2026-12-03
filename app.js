@@ -608,11 +608,13 @@ function updateSyncUI(mode = "") {
 
 function updatePermissionsUI() {
   const writable = canWrite();
+  if (!writable) activeCharFilter = "all";
   $("composerCard").classList.toggle("hidden", !writable);
   $("newPostTopBtn").classList.toggle("hidden", !writable || (currentView !== "feed" && currentView !== "profile"));
   $("addCharacterBtn").classList.toggle("hidden", !writable || currentView !== "characters");
   $("addCharacterRail").classList.toggle("hidden", !writable);
   $("importBtn").classList.toggle("hidden", !writable);
+  $("charFilterTabs").classList.toggle("hidden", !writable);
 }
 
 /* ---------- Direct URLs & Clipboard ---------- */
@@ -915,9 +917,7 @@ function renderFeed() {
   } else if (activeFilter === "all") {
     posts = posts.filter((p) => !(p.replyToId && allById.has(p.replyToId) && p.type !== "repost"));
   }
-  if (activeFilter === "posts") {
-    posts = posts.filter((p) => p.type !== "reply");
-  } else if (activeFilter === "replies") {
+  if (activeFilter === "replies") {
     posts = posts.filter((p) => p.type === "reply");
   }
 
@@ -1097,42 +1097,77 @@ async function submitDetailReply() {
   showToast("Ответ добавлен");
 }
 
+function renderCharacterCard(c) {
+  const me = currentAuthor().toLowerCase();
+  const count = state.posts.filter((p) => p.authorId === c.id).length;
+  const editable = canEditCharacter(c);
+  const ownerLabel = c.shared ? "Общий персонаж" : c.owner ? `Автор: ${c.owner}` : "Без автора";
+  const isMine = canWrite() && (!c.owner || c.owner.toLowerCase() === me);
+  const displayFollowers = Math.max(Number(c.followers) || 0, getStudioFollowers(c.id).length);
+
+  return `<article class="character-card">
+    <div class="character-card-top">
+      <button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button>
+      <div style="min-width:0">
+        <h3><button class="author-link" data-open-profile="${c.id}">${escapeHtml(c.name)}${badgesHtml(c)}</button></h3>
+        <span class="handle">${escapeHtml(handleValue(c.handle))}</span>
+        ${canWrite() ? `<span class="owner-badge ${isMine ? "mine" : ""}">${escapeHtml(ownerLabel)}</span>` : ""}
+      </div>
+    </div>
+    <p class="bio">${escapeHtml(c.bio || "Описание пока не добавлено.")}</p>
+    <div class="character-meta">${count} записей · ${displayFollowers} читателей</div>
+    <div class="character-card-actions">
+      <button class="outline-button" data-open-profile="${c.id}">Аккаунт</button>
+      ${editable ? `<button class="outline-button" data-edit-character="${c.id}">Изменить</button>` : ""}
+      ${editable ? `<button class="outline-button" data-write-character="${c.id}">Написать</button>` : ""}
+    </div>
+  </article>`;
+}
+
 function renderCharacters() {
+  const grid = $("characterGrid");
+  const writable = canWrite();
+
+  if (!writable) {
+    grid.className = "character-groups";
+    if (!state.characters.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Персонажи появятся здесь после публикации автором.</p></div>`;
+      return;
+    }
+
+    const groups = new Map();
+    for (const c of state.characters) {
+      const ownerName = (c.owner || "").trim();
+      const key = ownerName ? ownerName.toLowerCase() : "__none__";
+      if (!groups.has(key)) {
+        groups.set(key, { label: ownerName ? `Автор: ${ownerName}` : "Персонажи архива", items: [] });
+      }
+      groups.get(key).items.push(c);
+    }
+
+    grid.innerHTML = [...groups.values()]
+      .map(
+        (g) => `<section class="character-group">
+          <div class="character-group-head">
+            <h2>${escapeHtml(g.label)}</h2>
+            <span class="character-group-count">${g.items.length}</span>
+          </div>
+          <div class="character-grid">${g.items.map(renderCharacterCard).join("")}</div>
+        </section>`
+      )
+      .join("");
+    return;
+  }
+
+  grid.className = "character-grid";
   let list = [...state.characters];
   const me = currentAuthor().toLowerCase();
   if (activeCharFilter === "mine") list = list.filter((c) => canEditCharacter(c));
   else if (activeCharFilter === "others") list = list.filter((c) => c.owner && (!me || c.owner.toLowerCase() !== me));
 
-  $("characterGrid").innerHTML =
-    list
-      .map((c) => {
-        const count = state.posts.filter((p) => p.authorId === c.id).length;
-        const editable = canEditCharacter(c);
-        const ownerLabel = c.shared ? "Общий персонаж" : c.owner ? `Автор: ${c.owner}` : "Без автора";
-        const isMine = canWrite() && (!c.owner || c.owner.toLowerCase() === me);
-        const displayFollowers = Math.max(Number(c.followers) || 0, getStudioFollowers(c.id).length);
-        return `<article class="character-card">
-          <div class="character-card-top">
-            <button class="post-avatar-link" data-open-profile="${c.id}">${avatarHtml(c)}</button>
-            <div style="min-width:0">
-              <h3><button class="author-link" data-open-profile="${c.id}">${escapeHtml(c.name)}${badgesHtml(c)}</button></h3>
-              <span class="handle">${escapeHtml(handleValue(c.handle))}</span>
-              <span class="owner-badge ${isMine ? "mine" : ""}">${escapeHtml(ownerLabel)}</span>
-            </div>
-          </div>
-          <p class="bio">${escapeHtml(c.bio || "Описание пока не добавлено.")}</p>
-          <div class="character-meta">${count} записей · ${displayFollowers} читателей</div>
-          <div class="character-card-actions">
-            <button class="outline-button" data-open-profile="${c.id}">Аккаунт</button>
-            ${editable ? `<button class="outline-button" data-edit-character="${c.id}">Изменить</button>` : ""}
-            ${editable ? `<button class="outline-button" data-write-character="${c.id}">Написать</button>` : ""}
-          </div>
-        </article>`;
-      })
-      .join("") ||
-    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>${
-      canWrite() ? "Создайте профиль — и он появится в вашей коллекции." : "Персонажи появятся здесь после публикации автором."
-    }</p>${canWrite() ? '<button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button>' : ""}</div>`;
+  grid.innerHTML =
+    list.map(renderCharacterCard).join("") ||
+    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
   const b = $("firstCharacterBtn");
   if (b) b.onclick = () => openCharacterModal();
 }
@@ -2543,115 +2578,4 @@ function handlePostContainerClick(e) {
     copyDirectUrl(`?post=${encodeURIComponent(share.dataset.sharePost)}`, "Ссылка на пост скопирована!");
     return;
   }
-  const reply = e.target.closest("[data-reply-post]");
-  if (reply) {
-    e.stopPropagation();
-    if (!canWrite()) openPostDetail(reply.dataset.replyPost);
-    else openPostModal(null, null, reply.dataset.replyPost);
-    return;
-  }
-  const repost = e.target.closest("[data-repost-post]");
-  if (repost) {
-    e.stopPropagation();
-    openRepostModal(repost.dataset.repostPost);
-    return;
-  }
-  const like = e.target.closest("[data-like-post]");
-  if (like) {
-    e.stopPropagation();
-    likePost(like.dataset.likePost);
-    return;
-  }
-  const edit = e.target.closest("[data-edit-post]");
-  if (edit) {
-    e.stopPropagation();
-    openPostModal(edit.dataset.editPost);
-    return;
-  }
-  const del = e.target.closest("[data-delete-post]");
-  if (del) {
-    e.stopPropagation();
-    deletePost(del.dataset.deletePost);
-    return;
-  }
-  const exp = e.target.closest("[data-export-post]");
-  if (exp) {
-    e.stopPropagation();
-    openExportModal(exp.dataset.exportPost);
-    return;
-  }
-  const openPost = e.target.closest("[data-open-post]");
-  if (openPost) {
-    openPostDetail(openPost.dataset.openPost);
-  }
-}
-
-$("feedList").addEventListener("click", handlePostContainerClick);
-$("profileFeed").addEventListener("click", handlePostContainerClick);
-$("detailThreadList").addEventListener("click", handlePostContainerClick);
-$("detailCommentsList").addEventListener("click", handlePostContainerClick);
-$("profileBio").addEventListener("click", handleRichLinkClick);
-
-$("miniCharacters").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-open-profile]");
-  if (b) openProfile(b.dataset.openProfile);
-});
-$("characterGrid").addEventListener("click", (e) => {
-  const profile = e.target.closest("[data-open-profile]");
-  if (profile) {
-    openProfile(profile.dataset.openProfile);
-    return;
-  }
-  const edit = e.target.closest("[data-edit-character]");
-  if (edit) openCharacterModal(edit.dataset.editCharacter);
-  const write = e.target.closest("[data-write-character]");
-  if (write) openPostModal(null, write.dataset.writeCharacter);
-});
-
-$("exportModal").addEventListener("click", async (e) => {
-  const pill = e.target.closest("[data-export-style]");
-  if (!pill) return;
-  exportStyle = pill.dataset.exportStyle;
-  await refreshExportPreview();
-});
-$("exportDownloadBtn").onclick = () => {
-  if (!exportBlob || !exportPostId) return;
-  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
-  showToast("Скриншот скачан!");
-};
-
-$("openSyncModalBtn").onclick = openSyncModal;
-$("syncNowBtn").onclick = () => pushToGitHub();
-$("refreshRemoteBtn").onclick = () => pullFromGitHub();
-$("testSyncBtn").onclick = testSyncConnection;
-$("clearTokenBtn").onclick = () => {
-  settings.ghToken = "";
-  settings.authorName = "";
-  settings.dirty = false;
-  $("ghTokenInput").value = "";
-  $("authorNameInput").value = "";
-  saveSettings();
-  $("syncModal").classList.add("hidden");
-  render();
-  showToast("Вы вышли в режим просмотра");
-};
-
-$("exportAllBtn").onclick = exportProject;
-$("importBtn").onclick = () => $("importFile").click();
-$("importFile").addEventListener("change", (e) => {
-  if (e.target.files[0]) importProject(e.target.files[0]);
-  e.target.value = "";
-});
-$("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
-
-/* ---------- Init ---------- */
-(async () => {
-  applyTheme(getTheme());
-  loadSettings();
-  updateSyncUI();
-  await loadLocalState();
-  render();
-  setView("feed");
-  tryHandleInitialUrl();
-  await pullFromGitHub({ silent: true });
-})();
+  const reply = e.target.closest("[data-reply-po
