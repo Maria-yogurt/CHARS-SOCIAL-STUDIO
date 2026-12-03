@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T07:21:33.757Z",
+  "updatedAt": "2026-12-03T07:21:57.144Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -73,9 +73,10 @@
       "owner": "Машаш!",
       "followingIds": [
         "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
-        "86f2a0d1-da47-4dfc-8803-400f1507a86c"
+        "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+        "1123cf0c-91fb-4519-b30c-1d6fa1b80867"
       ],
-      "updatedAt": "2026-12-03T07:17:14.046Z"
+      "updatedAt": "2026-12-03T07:21:47.197Z"
     },
     {
       "id": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
