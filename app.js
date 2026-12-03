@@ -3,6 +3,7 @@ const STORE = "workspace";
 const KEY = "main";
 const THEME_KEY = "social-studio-theme";
 const SETTINGS_KEY = "social-studio-settings";
+const LAST_AUTHOR_KEY = "social-studio-last-author";
 
 const FIXED_REPO = {
   owner: "Maria-yogurt",
@@ -113,6 +114,14 @@ function canViewPrivateCharacter(c) {
 function myCharacters() {
   if (!canWrite()) return [];
   return state.characters.filter(canEditCharacter);
+}
+function rememberLastAuthor(id) {
+  if (id) localStorage.setItem(LAST_AUTHOR_KEY, id);
+}
+function getLastAuthorId(editable) {
+  const saved = localStorage.getItem(LAST_AUTHOR_KEY);
+  if (saved && editable.some((c) => c.id === saved)) return saved;
+  return editable[0]?.id || "";
 }
 
 /* ---------- Character Connections (Подписки) ---------- */
@@ -598,27 +607,34 @@ function renderMiniCharacters() {
       .join("") || `<div style="font-size:11px;color:var(--muted)">Пока никого нет</div>`;
 }
 
-function renderCharacterOptions() {
-  const select = $("authorFilter");
-  const postAuthor = $("postAuthor");
-  const quickAuthor = $("quickAuthorSelect");
-  const detailAuthor = $("detailReplyAuthor");
-  const oldFilter = select.value || "all";
-  const oldQuick = quickAuthor.value;
-  const oldDetail = detailAuthor.value;
+function syncSelectOptions(selectEl, optionsHtml, fallbackValue = "") {
+  if (!selectEl) return;
+  const prev = selectEl.value;
+  if (selectEl.dataset.optsHtml !== optionsHtml) {
+    selectEl.innerHTML = optionsHtml;
+    selectEl.dataset.optsHtml = optionsHtml;
+  }
+  const hasPrev = prev && [...selectEl.options].some((o) => o.value === prev);
+  const hasFallback = fallbackValue && [...selectEl.options].some((o) => o.value === fallbackValue);
+  const target = hasPrev ? prev : hasFallback ? fallbackValue : selectEl.options[0]?.value || "";
+  if (target && selectEl.value !== target) selectEl.value = target;
+}
 
-  select.innerHTML = `<option value="all">Все персонажи</option>` + state.characters.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}${c.isPrivate ? " 🔒" : ""}</option>`).join("");
-  if ([...select.options].some((o) => o.value === oldFilter)) select.value = oldFilter;
+function renderCharacterOptions() {
+  const filterHtml = `<option value="all">Все персонажи</option>` + state.characters.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}${c.isPrivate ? " 🔒" : ""}</option>`).join("");
+  syncSelectOptions($("authorFilter"), filterHtml, "all");
 
   const editable = myCharacters();
   const optionsHtml = (arr) => arr.map((c) => `<option value="${c.id}">${escapeHtml(c.name)} · ${escapeHtml(handleValue(c.handle))}</option>`).join("");
   const html = editable.length ? optionsHtml(editable) : `<option value="">Нет доступных персонажей</option>`;
+  const preferred = getLastAuthorId(editable);
 
-  postAuthor.innerHTML = html;
-  quickAuthor.innerHTML = html;
-  detailAuthor.innerHTML = html;
-  if (editable.some((c) => c.id === oldQuick)) quickAuthor.value = oldQuick;
-  if (editable.some((c) => c.id === oldDetail)) detailAuthor.value = oldDetail;
+  syncSelectOptions($("postAuthor"), html, preferred);
+  syncSelectOptions($("quickAuthorSelect"), html, preferred);
+  syncSelectOptions($("detailReplyAuthor"), html, preferred);
+  if (!$("repostModal").classList.contains("hidden")) {
+    syncSelectOptions($("repostAuthorSelect"), html, preferred);
+  }
 }
 
 function renderQuotedCard(quoteId) {
@@ -859,10 +875,12 @@ async function submitDetailReply() {
     showToast("Напишите текст ответа.");
     return;
   }
+  const authorId = $("detailReplyAuthor").value || getLastAuthorId(editable);
+  rememberLastAuthor(authorId);
   const now = new Date().toISOString();
   state.posts.push({
     id: uid(),
-    authorId: $("detailReplyAuthor").value || editable[0].id,
+    authorId,
     text,
     date: now,
     updatedAt: now,
@@ -1187,7 +1205,12 @@ function openPostModal(id = null, authorId = null, replyToId = null) {
   $("postForm").reset();
   $("postId").value = p?.id || "";
   renderCharacterOptions();
-  const chosenAuthor = p?.authorId || authorId || editable[0].id;
+
+  const validExplicit = authorId && editable.some((c) => c.id === authorId) ? authorId : "";
+  const quickSel = $("quickAuthorSelect").value;
+  const validQuick = quickSel && editable.some((c) => c.id === quickSel) ? quickSel : "";
+  const chosenAuthor = p ? p.authorId : (validExplicit || validQuick || getLastAuthorId(editable));
+
   $("postAuthor").value = chosenAuthor;
   $("postText").value = p?.text || "";
   $("postDate").value = p ? toLocalInput(p.date) : toLocalInput(new Date());
@@ -1242,7 +1265,10 @@ async function saveCharacter(e) {
   };
   if (!data.name) return;
   if (id) state.characters = state.characters.map((c) => (c.id === id ? data : c));
-  else state.characters.push(data);
+  else {
+    state.characters.push(data);
+    rememberLastAuthor(data.id);
+  }
   await markChanged();
   $("characterModal").classList.add("hidden");
   render();
@@ -1256,10 +1282,12 @@ async function savePost(e) {
   const existing = id ? postById(id) : null;
   const replyToId = $("postReplyToId").value || "";
   const now = new Date().toISOString();
+  const chosenAuthor = $("postAuthor").value;
+  if (!id && chosenAuthor) rememberLastAuthor(chosenAuthor);
   const data = {
     ...(existing || {}),
     id: id || uid(),
-    authorId: $("postAuthor").value,
+    authorId: chosenAuthor,
     text: $("postText").value.trim(),
     date: new Date($("postDate").value || Date.now()).toISOString(),
     type: $("postType").value,
@@ -1303,12 +1331,13 @@ async function quickPublish() {
     openCharacterModal();
     return;
   }
-  const authorId = $("quickAuthorSelect").value || editable[0].id;
+  const authorId = $("quickAuthorSelect").value || getLastAuthorId(editable);
   const text = $("quickPostText").value.trim();
   if (!text) {
     showToast("Напишите текст публикации.");
     return;
   }
+  rememberLastAuthor(authorId);
   const now = new Date().toISOString();
   state.posts.push({
     id: uid(),
@@ -1356,7 +1385,9 @@ function openRepostModal(targetId) {
   const tc = personById(target.authorId) || { name: "Автор", handle: "user" };
   $("repostForm").reset();
   $("repostTargetId").value = targetId;
-  $("repostAuthorSelect").innerHTML = editable.map((c) => `<option value="${c.id}">${escapeHtml(c.name)} · ${escapeHtml(handleValue(c.handle))}</option>`).join("");
+  const html = editable.map((c) => `<option value="${c.id}">${escapeHtml(c.name)} · ${escapeHtml(handleValue(c.handle))}</option>`).join("");
+  syncSelectOptions($("repostAuthorSelect"), html, getLastAuthorId(editable));
+  $("repostAuthorSelect").value = getLastAuthorId(editable);
   $("repostPreviewSnippet").innerHTML = `<strong>${escapeHtml(tc.name)} ${escapeHtml(handleValue(tc.handle))}</strong>${escapeHtml((target.text || "").slice(0, 140))}${target.text?.length > 140 ? "…" : ""}`;
   $("repostModal").classList.remove("hidden");
   $("repostQuoteText").focus();
@@ -1372,6 +1403,7 @@ async function createRepost({ asQuote }) {
     showToast("Напишите комментарий для цитаты или нажмите «Просто ретвит».");
     return;
   }
+  rememberLastAuthor(authorId);
   const now = new Date().toISOString();
   if (asQuote) {
     state.posts.push({
@@ -1983,8 +2015,22 @@ $("newPostTopBtn").onclick = () => openPostModal(null, currentView === "profile"
 $("addCharacterBtn").onclick = () => openCharacterModal();
 $("addCharacterRail").onclick = () => openCharacterModal();
 $("quickPostBtn").onclick = quickPublish;
-$("quickAuthorSelect").addEventListener("change", updateQuickComposerAvatar);
-$("detailReplyAuthor").addEventListener("change", updateDetailReplyAvatar);
+
+$("quickAuthorSelect").addEventListener("change", (e) => {
+  rememberLastAuthor(e.target.value);
+  updateQuickComposerAvatar();
+});
+$("postAuthor").addEventListener("change", (e) => {
+  if (!$("postId").value) rememberLastAuthor(e.target.value);
+});
+$("detailReplyAuthor").addEventListener("change", (e) => {
+  rememberLastAuthor(e.target.value);
+  updateDetailReplyAvatar();
+});
+$("repostAuthorSelect").addEventListener("change", (e) => {
+  rememberLastAuthor(e.target.value);
+});
+
 $("detailReplySubmitBtn").onclick = submitDetailReply;
 $("detailBackBtn").onclick = () => {
   const target = previousView === "profile" && activeProfileId ? "profile" : "feed";
@@ -2197,68 +2243,4 @@ function handlePostContainerClick(e) {
 
 $("feedList").addEventListener("click", handlePostContainerClick);
 $("profileFeed").addEventListener("click", handlePostContainerClick);
-$("detailThreadList").addEventListener("click", handlePostContainerClick);
-$("detailCommentsList").addEventListener("click", handlePostContainerClick);
-
-$("miniCharacters").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-open-profile]");
-  if (b) openProfile(b.dataset.openProfile);
-});
-$("characterGrid").addEventListener("click", (e) => {
-  const profile = e.target.closest("[data-open-profile]");
-  if (profile) {
-    openProfile(profile.dataset.openProfile);
-    return;
-  }
-  const edit = e.target.closest("[data-edit-character]");
-  if (edit) openCharacterModal(edit.dataset.editCharacter);
-  const write = e.target.closest("[data-write-character]");
-  if (write) openPostModal(null, write.dataset.writeCharacter);
-});
-
-$("exportModal").addEventListener("click", async (e) => {
-  const pill = e.target.closest("[data-export-style]");
-  if (!pill) return;
-  exportStyle = pill.dataset.exportStyle;
-  await refreshExportPreview();
-});
-$("exportDownloadBtn").onclick = () => {
-  if (!exportBlob || !exportPostId) return;
-  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
-  showToast("Скриншот скачан!");
-};
-
-$("openSyncModalBtn").onclick = openSyncModal;
-$("syncNowBtn").onclick = () => pushToGitHub();
-$("refreshRemoteBtn").onclick = () => pullFromGitHub();
-$("testSyncBtn").onclick = testSyncConnection;
-$("clearTokenBtn").onclick = () => {
-  settings.ghToken = "";
-  settings.authorName = "";
-  settings.dirty = false;
-  $("ghTokenInput").value = "";
-  $("authorNameInput").value = "";
-  saveSettings();
-  $("syncModal").classList.add("hidden");
-  render();
-  showToast("Вы вышли в режим просмотра");
-};
-
-$("exportAllBtn").onclick = exportProject;
-$("importBtn").onclick = () => $("importFile").click();
-$("importFile").addEventListener("change", (e) => {
-  if (e.target.files[0]) importProject(e.target.files[0]);
-  e.target.value = "";
-});
-$("mobileMenuBtn").onclick = () => $("sidebar").classList.toggle("open");
-
-/* ---------- Init ---------- */
-(async () => {
-  applyTheme(getTheme());
-  loadSettings();
-  updateSyncUI();
-  await loadLocalState();
-  render();
-  setView("feed");
-  await pullFromGitHub({ silent: true });
-})();
+$("detailThreadL
