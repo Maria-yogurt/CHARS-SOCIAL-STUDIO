@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 3,
-  "updatedAt": "2026-12-03T07:24:48.493Z",
+  "updatedAt": "2026-12-03T07:27:29.055Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -781,6 +781,19 @@
       "comments": 21,
       "image": "data/images/pt-dd928bc4-8-mx78c07x.jpg",
       "updatedAt": "2026-12-03T07:24:38.462Z"
+    },
+    {
+      "id": "0453c8ac-7515-424a-830c-435dd5501b4e",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "не, чет не хочу",
+      "date": "2026-11-30T20:52:00.000Z",
+      "type": "post",
+      "likes": 101,
+      "reposts": 5,
+      "views": 267,
+      "comments": 22,
+      "image": "data/images/pt-0453c8ac-7-mx78fg6p.jpg",
+      "updatedAt": "2026-12-03T07:27:17.702Z"
     }
   ],
   "deleted": {
