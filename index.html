@@ -21,8 +21,22 @@
       </a>
 
       <nav class="main-nav" aria-label="Основная навигация">
-        <button class="nav-item active" data-view="feed"><span class="nav-icon">⌂</span> Лента</button>
-        <button class="nav-item" data-view="characters"><span class="nav-icon">♙</span> Персонажи</button>
+        <button class="nav-item active" data-view="feed">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+            </svg>
+          </span>
+          Лента
+        </button>
+        <button class="nav-item" data-view="characters">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+          Персонажи
+        </button>
       </nav>
 
       <div class="sidebar-block">
@@ -96,14 +110,22 @@
                 </div>
               </div>
             </div>
-            <textarea id="quickPostText" rows="2" maxlength="1000" placeholder="Начните новую публикацию..."></textarea>
+            <textarea id="quickPostText" rows="2" maxlength="1000" placeholder="Начните новую публикацию... (можно @ник и #тег)"></textarea>
+            <div id="quickImagePreviews" class="thumb-strip hidden"></div>
             <div class="composer-actions">
-              <label class="attach-button" for="quickPostImage">▧ <span>Фото</span></label>
-              <input type="file" id="quickPostImage" accept="image/*" hidden>
+              <label class="attach-button" for="quickPostImage">▧ <span>Фото (до 4)</span></label>
+              <input type="file" id="quickPostImage" accept="image/*" multiple hidden>
               <span class="attachment-name" id="quickImageName"></span>
-              <button type="button" class="text-button hidden" id="quickClearImage">Убрать</button>
               <button class="primary-button small" id="quickPostBtn">Опубликовать</button>
             </div>
+          </div>
+
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input id="feedSearchInput" type="search" placeholder="Поиск по текстам, #тегам и @никам...">
+            <button type="button" class="text-button hidden" id="clearSearchBtn">Сбросить</button>
           </div>
 
           <div class="feed-toolbar">
@@ -131,11 +153,11 @@
             </div>
             <div class="guide-block">
               <strong>Как публиковать свои записи будучи автором?</strong>
-              <p>Откройте «🔑 Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
+              <p>Откройте «Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
             </div>
             <div class="guide-block">
               <strong>Доступ с разных устройств?</strong>
-              <p>Чтобы зайти в свой профиль с телефона или другого ПК, просто введите в «🔑 Вход / GitHub» точно такое же имя автора (например, «Алиса») и токен — все ваши персонажи останутся вашими. Главное, не забывайте сохранять изменения в GitHub перед переходом на другое устройство.</p>
+              <p>Чтобы зайти в свой профиль с телефона или другого ПК, просто введите в «Вход / GitHub» точно такое же имя автора (например, «Алиса») и токен — все ваши персонажи останутся вашими. Главное, не забывайте сохранять изменения в GitHub перед переходом на другое устройство.</p>
             </div>
             <div class="guide-block">
               <strong>Как стать автором?</strong>
@@ -164,11 +186,11 @@
             </div>
           </div>
           <textarea id="detailReplyText" rows="2" maxlength="1000" placeholder="Напишите ответ..."></textarea>
+          <div id="detailReplyPreviews" class="thumb-strip hidden"></div>
           <div class="composer-actions">
-            <label class="attach-button" for="detailReplyImage">▧ <span>Фото</span></label>
-            <input type="file" id="detailReplyImage" accept="image/*" hidden>
+            <label class="attach-button" for="detailReplyImage">▧ <span>Фото (до 4)</span></label>
+            <input type="file" id="detailReplyImage" accept="image/*" multiple hidden>
             <span class="attachment-name" id="detailReplyImageName"></span>
-            <button type="button" class="text-button hidden" id="detailClearReplyImage">Убрать</button>
             <button class="primary-button small" id="detailReplySubmitBtn">Ответить</button>
           </div>
         </div>
@@ -179,7 +201,10 @@
       <section id="profileView" class="profile-view hidden">
         <div class="profile-topbar">
           <button class="text-button" id="profileBackBtn">← Назад</button>
-          <span id="profileOwnerBadge" class="owner-badge hidden"></span>
+          <div class="profile-topbar-right">
+            <span id="profileOwnerBadge" class="owner-badge hidden"></span>
+            <button type="button" class="text-button" id="profileShareBtn" title="Скопировать ссылку на профиль">🔗 Ссылка</button>
+          </div>
         </div>
         <div class="profile-cover" id="profileBanner"></div>
         <div class="profile-main-head">
@@ -204,6 +229,7 @@
           <button class="active" data-profile-filter="all">Публикации</button>
           <button data-profile-filter="posts">Только посты</button>
           <button data-profile-filter="replies">Ответы</button>
+          <button data-profile-filter="media">Медиа</button>
         </div>
         <div id="profileFeed" class="feed-list"></div>
       </section>
@@ -261,6 +287,10 @@
           <label>Читает (число)<input id="characterFollowing" type="number" min="0" value="0"></label>
         </div>
         <label class="checkbox-row">
+          <input type="checkbox" id="characterVerified">
+          <span>Верифицированный аккаунт (синяя галочка ✔)</span>
+        </label>
+        <label class="checkbox-row">
           <input type="checkbox" id="characterPrivate">
           <span>Закрытый аккаунт (с замочком 🔒, посты скрыты от гостей без входа)</span>
         </label>
@@ -310,16 +340,16 @@
           <p>Нажмите на любой пост, чтобы открыть его полностью и увидеть ответы под ним. Авторы могут отвечать прямо внутри ветки.</p>
         </div>
         <div class="guide-block">
-          <strong>Как публиковать свои записи</strong>
-          <p>Откройте «🔑 Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
+          <strong>Как публиковать свои записи будучи автором?</strong>
+          <p>Откройте «Вход / GitHub» в меню слева, впишите своё имя и токен — появятся создание персонажей, посты, лайки, подписки и закрепление.</p>
         </div>
         <div class="guide-block">
-          <strong>Доступ с разных устройств</strong>
-          <p>Чтобы зайти в свой профиль с телефона или другого ПК, просто введите в «🔑 Вход / GitHub» точно такое же имя автора (например, «Алиса») и токен — все ваши персонажи останутся вашими. Главное, не забывайте сохранять изменения в GitHub перед переходом на другое устройство.</p>
+          <strong>Доступ с разных устройств?</strong>
+          <p>Чтобы зайти в свой профиль с телефона или другого ПК, просто введите в «Вход / GitHub» точно такое же имя автора (например, «Алиса») и токен — все ваши персонажи останутся вашими. Главное, не забывайте сохранять изменения в GitHub перед переходом на другое устройство.</p>
         </div>
         <div class="guide-block">
-          <strong>Как получить доступ</strong>
-          <p>Токен доступа для записи запрашивается у владельца этого архива. Без токена сайт работает только на чтение.</p>
+          <strong>Как стать автором?</strong>
+          <p>Токен доступа запрашивается у владельца площадки. Без токена доступен только просмотр записей.</p>
         </div>
       </div>
       <div class="modal-actions">
@@ -343,7 +373,7 @@
           <button type="button" class="text-button danger-link" id="clearReplyContextBtn">Отвязать</button>
         </div>
         <label>Автор<select id="postAuthor" required></select></label>
-        <label>Текст публикации<textarea id="postText" rows="5" maxlength="1000" placeholder="О чём думает персонаж?" required></textarea></label>
+        <label>Текст публикации<textarea id="postText" rows="5" maxlength="1000" placeholder="О чём думает персонаж? (можно @ник и #тег)" required></textarea></label>
         <div class="form-grid">
           <label>Дата и время<input id="postDate" type="datetime-local"></label>
           <label>Тип записи<select id="postType"><option value="post">Публикация</option><option value="reply">Ответ</option><option value="quote">Цитата</option></select></label>
@@ -352,9 +382,9 @@
           <label>Просмотры<input id="postViews" type="number" min="0" value="0"></label>
           <label>Ответы<input id="postComments" type="number" min="0" value="0"></label>
         </div>
+        <div id="postImagePreviews" class="thumb-strip hidden"></div>
         <div class="file-drop-row">
-          <label class="file-drop">▧ <span id="postImageLabel">Прикрепить изображение</span><input type="file" id="postImage" accept="image/*" hidden></label>
-          <button type="button" class="outline-button hidden" id="clearPostImageBtn">Убрать фото</button>
+          <label class="file-drop">▧ <span id="postImageLabel">Прикрепить изображения (до 4)</span><input type="file" id="postImage" accept="image/*" multiple hidden></label>
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="postPinned">
@@ -399,8 +429,8 @@
         <button class="icon-button close-modal" aria-label="Закрыть">×</button>
       </div>
       <div class="export-style-bar" role="group" aria-label="Тема скриншота">
-        <button type="button" class="style-pill active" data-export-style="twitter-light">☀ Белая тема</button>
-        <button type="button" class="style-pill" data-export-style="twitter-dim">☾ Сумерки</button>
+        <button type="button" class="style-pill active" data-export-style="twitter-light">☀ Светлая</button>
+        <button type="button" class="style-pill" data-export-style="twitter-dim">☾ Темная</button>
       </div>
       <div class="export-preview-box">
         <img id="exportPreviewImg" alt="Превью скриншота публикации">
@@ -456,7 +486,9 @@
   <!-- Лайтбокс для просмотра фото целиком -->
   <div class="modal-backdrop hidden lightbox" id="lightboxModal">
     <button class="lightbox-close" id="lightboxCloseBtn" aria-label="Закрыть фото">×</button>
+    <button class="lightbox-nav prev hidden" id="lightboxPrev" aria-label="Предыдущее фото">‹</button>
     <img id="lightboxImg" alt="Просмотр изображения">
+    <button class="lightbox-nav next hidden" id="lightboxNext" aria-label="Следующее фото">›</button>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
