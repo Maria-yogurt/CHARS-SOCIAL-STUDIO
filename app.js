@@ -146,7 +146,13 @@ function applyTheme(theme) {
   if (meta) meta.setAttribute("content", t === "dim" ? "#15202b" : "#ffffff");
   $("themeLightBtn").classList.toggle("active", t === "light");
   $("themeDimBtn").classList.toggle("active", t === "dim");
-  $("mobileThemeBtn").textContent = t === "dim" ? "☀" : "☾";
+
+  const sunSvg = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>`;
+  const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  const iconEl = $("mobileThemeIcon");
+  if (iconEl) {
+    iconEl.innerHTML = t === "dim" ? sunSvg : moonSvg;
+  }
 }
 
 /* ---------- Settings & Access Control ---------- */
@@ -1065,7 +1071,7 @@ function renderFeed() {
 
   if (!posts.length) {
     const writable = canWrite();
-    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">⁇</div><strong>${
+    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></div><strong>${
       searchQuery.trim() ? "Ничего не найдено" : state.posts.length ? "Здесь пока пусто" : "Лента пока пуста"
     }</strong><p>${
       searchQuery.trim()
@@ -1273,7 +1279,7 @@ function renderCharacters() {
   if (!writable) {
     grid.className = "character-groups";
     if (!state.characters.length) {
-      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><strong>Пока нет персонажей</strong><p>Персонажи появятся здесь после публикации автором.</p></div>`;
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><strong>Пока нет персонажей</strong><p>Персонажи появятся здесь после публикации автором.</p></div>`;
       return;
     }
 
@@ -1309,7 +1315,7 @@ function renderCharacters() {
 
   grid.innerHTML =
     list.map(renderCharacterCard).join("") ||
-    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">✦</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
+    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
   const b = $("firstCharacterBtn");
   if (b) b.onclick = () => openCharacterModal();
 }
@@ -3033,12 +3039,6 @@ function handlePostContainerClick(e) {
   if (like) {
     e.stopPropagation();
     likePost(like.dataset.likePost);
-    return;
-  }
-  const del = e.target.closest("[data-delete-post]");
-  if (del) {
-    e.stopPropagation();
-    deletePost(del.dataset.deletePost);
     return;
   }
   const openPost = e.target.closest("[data-open-post]");
