@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-04T19:40:31.743Z",
+  "updatedAt": "2026-12-04T19:41:26.320Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -909,14 +909,14 @@
       "id": "0c5c20e6-04b9-4a53-add3-60a798b98b8a",
       "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
       "text": "w⁠(⁠°⁠ｏ⁠°⁠)⁠w\nВАЙБОВО!",
-      "date": "2026-12-04T19:35:58.323Z",
-      "updatedAt": "2026-12-04T19:35:58.323Z",
+      "date": "2026-12-04T19:27:00.000Z",
+      "updatedAt": "2026-12-04T19:41:15.568Z",
       "type": "reply",
       "replyToId": "33fe9c3a-d1d2-421a-a29b-d41d691928d7",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 553,
+      "reposts": 2,
+      "views": 3471,
+      "comments": 5,
       "images": [],
       "image": ""
     },
