@@ -1,0 +1,18 @@
+{
+  "name": "Social Studio",
+  "short_name": "Social Studio",
+  "description": "Социальная сеть и архив публикаций персонажей",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d9bf0",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
