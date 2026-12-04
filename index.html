@@ -70,15 +70,23 @@
           <div class="sync-buttons">
             <button class="primary-button small full hidden" id="syncNowBtn">Сохранить в GitHub</button>
             <div class="sync-row-actions">
-              <button class="subtle-button" id="refreshRemoteBtn">↻ Обновить</button>
+              <button class="subtle-button" id="refreshRemoteBtn">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Обновить
+              </button>
               <button class="subtle-button" id="openSyncModalBtn">Вход / GitHub</button>
             </div>
           </div>
         </div>
 
-        <button class="subtle-button" id="sidebarHelpBtn"> ℹ︎ Памятка по сайту</button>
-        <button class="subtle-button" id="exportAllBtn"> ↿ Экспорт JSON</button>
-        <button class="subtle-button hidden" id="importBtn"> ⇂ Импорт JSON</button>
+        <button class="subtle-button" id="sidebarHelpBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Памятка по сайту
+        </button>
+        <button class="subtle-button" id="exportAllBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Экспорт JSON
+        </button>
+        <button class="subtle-button hidden" id="importBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Импорт JSON
+        </button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <p class="sidebar-foot">Социальная сеть для персонажей.<br>Читают все, пишут авторизованные авторы.</p>
       </div>
@@ -95,9 +103,13 @@
           <strong>social studio</strong>
         </a>
         <div class="mobile-header-actions">
-          <button class="icon-button" id="mobileHelpBtn" aria-label="Памятка" title="Памятка">?</button>
+          <button class="icon-button" id="mobileHelpBtn" aria-label="Памятка" title="Памятка">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
           <button class="icon-button" id="mobileThemeBtn" aria-label="Переключить тему" title="Сменить тему">☾</button>
-          <button class="icon-button" id="mobileMenuBtn" aria-label="Открыть меню">☰</button>
+          <button class="icon-button" id="mobileMenuBtn" aria-label="Открыть меню">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+          </button>
         </div>
       </header>
 
@@ -126,7 +138,10 @@
             <textarea id="quickPostText" rows="2" maxlength="1000" placeholder="Начните новую публикацию... (можно @ник и #тег)"></textarea>
             <div id="quickImagePreviews" class="thumb-strip hidden"></div>
             <div class="composer-actions">
-              <label class="attach-button" for="quickPostImage">▧ <span>Фото (до 4)</span></label>
+              <label class="attach-button" for="quickPostImage">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span>Фото (до 4)</span>
+              </label>
               <input type="file" id="quickPostImage" accept="image/*" multiple hidden>
               <span class="attachment-name" id="quickImageName"></span>
               <button class="primary-button small" id="quickPostBtn">Опубликовать</button>
@@ -153,7 +168,12 @@
 
         <aside class="right-rail">
           <div class="rail-card">
-            <div class="rail-heading"><span>ПЕРСОНАЖИ</span><button class="text-button" data-view="characters">Все →</button></div>
+            <div class="rail-heading">
+              <span>ПЕРСОНАЖИ</span>
+              <button class="text-button" data-view="characters">
+                Все<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:3px" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
             <div id="miniCharacters" class="mini-characters"></div>
             <button class="outline-button full hidden" id="addCharacterRail">＋ Добавить персонажа</button>
           </div>
@@ -183,10 +203,14 @@
       <section id="postDetailView" class="post-detail-view hidden">
         <div class="detail-topbar">
           <div class="detail-topbar-left">
-            <button class="text-button" id="detailBackBtn">← Назад</button>
+            <button class="text-button" id="detailBackBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Назад
+            </button>
             <span>Публикация и комментарии</span>
           </div>
-          <button type="button" class="outline-button small-pill hidden" id="detailExportThreadBtn">📷 Скрин ветки</button>
+          <button type="button" class="outline-button small-pill hidden" id="detailExportThreadBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Скрин ветки
+          </button>
         </div>
         <div id="detailThreadList" class="feed-list"></div>
         <div id="detailReplyBox" class="detail-reply-box hidden">
@@ -203,7 +227,10 @@
           <textarea id="detailReplyText" rows="2" maxlength="1000" placeholder="Напишите ответ..."></textarea>
           <div id="detailReplyPreviews" class="thumb-strip hidden"></div>
           <div class="composer-actions">
-            <label class="attach-button" for="detailReplyImage">▧ <span>Фото (до 4)</span></label>
+            <label class="attach-button" for="detailReplyImage">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>Фото (до 4)</span>
+            </label>
             <input type="file" id="detailReplyImage" accept="image/*" multiple hidden>
             <span class="attachment-name" id="detailReplyImageName"></span>
             <button class="primary-button small" id="detailReplySubmitBtn">Ответить</button>
@@ -215,10 +242,14 @@
       <!-- Профиль персонажа -->
       <section id="profileView" class="profile-view hidden">
         <div class="profile-topbar">
-          <button class="text-button" id="profileBackBtn">← Назад</button>
+          <button class="text-button" id="profileBackBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Назад
+          </button>
           <div class="profile-topbar-right">
             <span id="profileOwnerBadge" class="owner-badge hidden"></span>
-            <button type="button" class="text-button" id="profileShareBtn" title="Скопировать ссылку на профиль">🔗 Ссылка</button>
+            <button type="button" class="text-button" id="profileShareBtn" title="Скопировать ссылку на профиль">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Ссылка
+            </button>
           </div>
         </div>
         <div class="profile-cover" id="profileBanner"></div>
@@ -302,11 +333,11 @@
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="characterVerified">
-          <span>Верифицированный аккаунт (синяя галочка ✔)</span>
+          <span>Верифицированный аккаунт (синяя галочка)</span>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="characterPrivate">
-          <span>Закрытый аккаунт (с замочком 🔒, посты скрыты от гостей без входа)</span>
+          <span>Закрытый аккаунт (с замочком, посты скрыты от гостей без входа)</span>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="characterShared">
@@ -398,7 +429,11 @@
         </div>
         <div id="postImagePreviews" class="thumb-strip hidden"></div>
         <div class="file-drop-row">
-          <label class="file-drop">▧ <span id="postImageLabel">Прикрепить изображения (до 4)</span><input type="file" id="postImage" accept="image/*" multiple hidden></label>
+          <label class="file-drop">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span id="postImageLabel">Прикрепить изображения (до 4)</span>
+            <input type="file" id="postImage" accept="image/*" multiple hidden>
+          </label>
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="postPinned">
@@ -428,7 +463,9 @@
         </label>
         <div class="modal-actions">
           <button type="button" class="outline-button close-modal">Отмена</button>
-          <button type="button" class="outline-button" id="repostOnlyBtn">↻ Просто ретвит</button>
+          <button type="button" class="outline-button" id="repostOnlyBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Просто ретвит
+          </button>
           <button type="submit" class="primary-button" id="repostQuoteBtn">Опубликовать цитату</button>
         </div>
       </form>
@@ -461,7 +498,9 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="outline-button close-modal">Закрыть</button>
-        <button type="button" class="primary-button" id="exportDownloadBtn">↓ Скачать скриншот</button>
+        <button type="button" class="primary-button" id="exportDownloadBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Скачать скриншот
+        </button>
       </div>
     </section>
   </div>
@@ -516,9 +555,13 @@
   <!-- Лайтбокс для просмотра фото целиком -->
   <div class="modal-backdrop hidden lightbox" id="lightboxModal">
     <button class="lightbox-close" id="lightboxCloseBtn" aria-label="Закрыть фото">×</button>
-    <button class="lightbox-nav prev hidden" id="lightboxPrev" aria-label="Предыдущее фото">‹</button>
+    <button class="lightbox-nav prev hidden" id="lightboxPrev" aria-label="Предыдущее фото">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
     <img id="lightboxImg" alt="Просмотр изображения">
-    <button class="lightbox-nav next hidden" id="lightboxNext" aria-label="Следующее фото">›</button>
+    <button class="lightbox-nav next hidden" id="lightboxNext" aria-label="Следующее фото">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
