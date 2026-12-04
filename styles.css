@@ -26,6 +26,7 @@
   --toast-ink: #ffffff;
   --ok: #00ba7c;
   --warn: #f59e0b;
+  --menu-shadow: 0 10px 30px rgba(15, 20, 25, 0.16);
 }
 
 [data-theme="dim"] {
@@ -55,6 +56,7 @@
   --toast-ink: #ffffff;
   --ok: #00ba7c;
   --warn: #fbbf24;
+  --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
 }
 
 * { box-sizing: border-box; }
@@ -220,6 +222,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .primary-button.small { padding: 8px 14px; }
 .outline-button { background: transparent; color: var(--ink); border: 1px solid var(--input-line); }
 .outline-button:hover { background: var(--surface-2); }
+.small-pill { padding: 6px 12px; font-size: 11px; }
 .danger-button { color: var(--danger); border-color: var(--danger); }
 .danger-button:hover { background: var(--danger-soft); }
 .full { width: 100%; }
@@ -289,12 +292,7 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.7; }
 .attachment-name { font-size: 11px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .composer-actions .primary-button { margin-left: auto; }
 
-.thumb-strip {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
+.thumb-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .thumb-item {
   position: relative;
   width: 72px;
@@ -331,15 +329,7 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.7; }
   background: var(--surface-2);
   color: var(--muted);
 }
-.search-bar input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 13px;
-}
+.search-bar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
 
 .feed-toolbar {
   display: flex;
@@ -417,7 +407,16 @@ select {
 .post-author-inline strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .post-author-inline > span:not(.lock-badge):not(.verified-badge) { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: 2px; }
 .post-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.more-button { border: 0; background: none; color: var(--muted); font-size: 18px; padding: 2px 6px; border-radius: 999px; line-height: 1; }
+.more-button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1;
+  flex: none;
+}
 .more-button:hover { color: var(--accent); background: var(--accent-soft); }
 
 .replying-to { font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
@@ -459,14 +458,7 @@ select {
   margin: 0 0 10px;
   background: var(--line);
 }
-.media-grid img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  cursor: zoom-in;
-  background: var(--surface-2);
-}
+.media-grid img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; background: var(--surface-2); }
 .media-grid-2 { grid-template-columns: 1fr 1fr; height: 270px; }
 .media-grid-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 300px; }
 .media-grid-3 img:first-child { grid-row: span 2; }
@@ -508,10 +500,10 @@ select {
 .quoted-card .media-grid { margin-top: 8px; margin-bottom: 0; height: 210px; border-radius: 10px; }
 .quoted-missing { font-size: 12px; color: var(--muted); font-style: italic; }
 
+/* Чистая строка статистики под постом */
 .post-stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 26px;
   padding-top: 4px;
   color: var(--muted);
   font-size: 12px;
@@ -524,7 +516,7 @@ select {
   border: 0;
   background: none;
   color: var(--muted);
-  padding: 5px 8px 5px 0;
+  padding: 4px 6px 4px 0;
   border-radius: 999px;
   font-size: 12px;
   transition: color 0.12s;
@@ -535,34 +527,81 @@ select {
 .stat-btn.like-btn:hover { color: var(--like); }
 .stat-btn.views-stat { cursor: default; }
 
-.post-actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
-.post-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 5px;
+/* Выпадающее меню действий над постом */
+.post-menu {
+  position: fixed;
+  z-index: 35;
+  min-width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--menu-shadow);
+  padding: 6px;
+  display: grid;
+  gap: 2px;
 }
-.post-actions button svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
-.post-actions button:hover { color: var(--accent); }
-.post-actions button.pin-active { color: var(--accent); }
-.post-actions button.danger-action { color: var(--danger); }
-.post-actions button.danger-action:hover { text-decoration: underline; }
+.post-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.post-menu-item:hover { background: var(--surface-2); color: var(--accent); }
+.post-menu-item svg { width: 16px; height: 16px; fill: currentColor; flex: none; opacity: 0.85; }
+.post-menu-item.danger { color: var(--danger); }
+.post-menu-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* Всплывающая карточка персонажа */
+.hover-card {
+  position: fixed;
+  z-index: 32;
+  width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--menu-shadow);
+  overflow: hidden;
+  cursor: pointer;
+}
+.hover-card-cover { height: 64px; background: var(--cover-bg) center/cover no-repeat; }
+.hover-card-body { padding: 0 14px 14px; }
+.hover-card-av {
+  margin-top: -26px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.hover-card-av .avatar { width: 48px; height: 48px; font-size: 16px; }
+.hover-card-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; }
+.hover-card-handle { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.hover-card-bio { font-size: 12px; line-height: 1.45; color: var(--ink); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hover-card-stats { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.hover-card-stats b { color: var(--ink); }
 
 .post-detail-view { max-width: 650px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); min-height: 520px; }
 .detail-topbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--line);
   font-weight: 700;
   font-size: 15px;
 }
+.detail-topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .post-detail-view .post-card { border-left: 0; border-right: 0; }
 .detail-reply-box { border-left: 0; border-right: 0; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .comments-section-label {
@@ -623,7 +662,6 @@ select {
 }
 .char-filter-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-/* Группировка персонажей по авторам для гостей */
 .character-groups { display: grid; gap: 26px; }
 .character-group-head {
   display: flex;
@@ -896,7 +934,15 @@ select {
 .modal-actions-split { justify-content: space-between; align-items: center; }
 .modal-actions-right { display: flex; gap: 9px; margin-left: auto; }
 
-.export-style-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.export-controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.export-style-bar { display: flex; gap: 8px; flex-wrap: wrap; }
 .style-pill {
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -1012,6 +1058,7 @@ select {
   .right-rail { display: none; }
   .search-bar, .feed-toolbar, .post-card, .composer-card, .post-detail-view { border-left: 0; border-right: 0; }
   .tabs { gap: 14px; }
+  .post-stats { gap: 20px; }
   .repost-banner, .pinned-banner { margin-left: 16px; }
   .profile-view { border: 0; }
   .profile-cover { height: 145px; }
