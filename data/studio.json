@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-04T19:34:08.235Z",
+  "updatedAt": "2026-12-04T19:34:52.800Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -889,6 +889,21 @@
         "data/images/pt-33fe9c3a-d-mx9dtrv3-1.jpg"
       ],
       "image": "data/images/pt-33fe9c3a-d-mx9dtrv3-1.jpg"
+    },
+    {
+      "id": "0885d0d4-ba1d-418d-b4fd-3e0d9befaeab",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
+      "text": "зараза ты этакая, Лазарев...",
+      "date": "2026-12-04T19:34:37.467Z",
+      "updatedAt": "2026-12-04T19:34:37.467Z",
+      "type": "reply",
+      "replyToId": "33fe9c3a-d1d2-421a-a29b-d41d691928d7",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "images": [],
+      "image": ""
     }
   ],
   "deleted": {
