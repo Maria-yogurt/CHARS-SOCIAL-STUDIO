@@ -1065,7 +1065,7 @@ function renderFeed() {
 
   if (!posts.length) {
     const writable = canWrite();
-    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>${
+    $("feedList").innerHTML = `<div class="empty-state"><div class="empty-icon">⁇</div><strong>${
       searchQuery.trim() ? "Ничего не найдено" : state.posts.length ? "Здесь пока пусто" : "Лента пока пуста"
     }</strong><p>${
       searchQuery.trim()
@@ -1273,7 +1273,7 @@ function renderCharacters() {
   if (!writable) {
     grid.className = "character-groups";
     if (!state.characters.length) {
-      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Персонажи появятся здесь после публикации автором.</p></div>`;
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><strong>Пока нет персонажей</strong><p>Персонажи появятся здесь после публикации автором.</p></div>`;
       return;
     }
 
@@ -1309,7 +1309,7 @@ function renderCharacters() {
 
   grid.innerHTML =
     list.map(renderCharacterCard).join("") ||
-    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">♙</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
+    `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">✦</div><strong>Пока нет персонажей</strong><p>Создайте профиль — и он появится в вашей коллекции.</p><button class="primary-button small" id="firstCharacterBtn">＋ Создать персонажа</button></div>`;
   const b = $("firstCharacterBtn");
   if (b) b.onclick = () => openCharacterModal();
 }
