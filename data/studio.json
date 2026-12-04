@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-04T19:34:52.800Z",
+  "updatedAt": "2026-12-04T19:35:33.247Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -879,12 +879,12 @@
       "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
       "text": ")))",
       "date": "2026-12-04T19:33:00.000Z",
-      "updatedAt": "2026-12-04T19:33:49.807Z",
+      "updatedAt": "2026-12-04T19:35:19.416Z",
       "type": "post",
       "likes": 1502,
       "reposts": 27,
       "views": 3582,
-      "comments": 0,
+      "comments": 23,
       "images": [
         "data/images/pt-33fe9c3a-d-mx9dtrv3-1.jpg"
       ],
