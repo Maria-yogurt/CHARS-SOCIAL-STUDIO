@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-04T19:36:10.624Z",
+  "updatedAt": "2026-12-04T19:40:31.743Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -919,6 +919,22 @@
       "comments": 0,
       "images": [],
       "image": ""
+    },
+    {
+      "id": "35d7a855-ea71-49d1-b4df-2275cad3f6ab",
+      "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "text": "ночные фонари",
+      "date": "2026-12-04T18:39:00.000Z",
+      "updatedAt": "2026-12-04T19:40:05.711Z",
+      "type": "post",
+      "likes": 452,
+      "reposts": 19,
+      "views": 893,
+      "comments": 11,
+      "images": [
+        "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
+      ],
+      "image": "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
     }
   ],
   "deleted": {
