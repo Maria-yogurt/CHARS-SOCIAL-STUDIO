@@ -21,6 +21,9 @@ const SVG_PATHS = {
   pin: "M7 4.5C7 3.12 8.12 2 9.5 2h5C15.88 2 17 3.12 17 4.5c0 .75-.34 1.43-.88 1.88l.88 5.12 2 2v1.5h-6v6l-1 1-1-1v-6H5v-1.5l2-2 .88-5.12C7.34 5.93 7 5.25 7 4.5z",
   lock: "M17.5 10H17V7c0-2.76-2.24-5-5-5S7 4.24 7 7v3h-.5C5.12 10 4 11.12 4 12.5v7C4 20.88 5.12 22 6.5 22h11c1.38 0 2.5-1.12 2.5-2.5v-7c0-1.38-1.12-2.5-2.5-2.5zM9 7c0-1.65 1.35-3 3-3s3 1.35 3 3v3H9V7z",
   link: "M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24zm2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42z",
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z",
+  trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  thread: "M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-1 5v4.17l-4.59 4.58A2 2 0 1 0 7.83 17.17L12 13l4.17 4.17a2 2 0 1 0 1.41-1.41L13 11.17V7h-2z",
   verifiedSeal: "M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z",
   verifiedCheck: "M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"
 };
@@ -48,6 +51,7 @@ let activeDetailPostId = null;
 let connectionsCharId = null;
 let connectionsTab = "following";
 let handledInitialUrl = false;
+let openMenuEntryId = null;
 
 let quickImages = [];
 let detailReplyImages = [];
@@ -60,8 +64,13 @@ let lightboxIndex = 0;
 
 let exportPostId = null;
 let exportStyle = "twitter-light";
+let exportMode = "single";
 let exportPreviewUrl = "";
 let exportBlob = null;
+
+let hoverShowTimer = null;
+let hoverHideTimer = null;
+let hoverCharId = null;
 
 let toastTimer = null;
 let autoSyncTimer = null;
@@ -644,7 +653,7 @@ function tryHandleInitialUrl() {
   }
 }
 
-/* ---------- UI Helpers ---------- */
+/* ---------- UI Helpers & Threads ---------- */
 function showToast(message) {
   const el = $("toast");
   el.textContent = message;
@@ -685,7 +694,45 @@ function countRealReposts(id) {
   return state.posts.filter((p) => ((p.type === "repost" && p.repostOfId === id) || (p.type === "quote" && p.quoteOfId === id)) && canSeePost(p)).length;
 }
 
+function getThreadPosts(entryId) {
+  let target = postById(entryId);
+  if (!target) return [];
+  if (target.type === "repost" && target.repostOfId) {
+    const orig = postById(target.repostOfId);
+    if (orig) target = orig;
+  }
+  if (!canSeePost(target)) return [];
+
+  const ancestors = [];
+  let cursor = target;
+  const seen = new Set([target.id]);
+  while (cursor.replyToId) {
+    const parent = postById(cursor.replyToId);
+    if (!parent || seen.has(parent.id) || !canSeePost(parent)) break;
+    seen.add(parent.id);
+    ancestors.unshift(parent);
+    cursor = parent;
+  }
+
+  const descendants = [];
+  const collectReplies = (pid) => {
+    const direct = state.posts
+      .filter((x) => x.replyToId === pid && x.type !== "repost" && canSeePost(x) && !seen.has(x.id))
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    for (const r of direct) {
+      seen.add(r.id);
+      descendants.push(r);
+      collectReplies(r.id);
+    }
+  };
+  collectReplies(target.id);
+
+  return [...ancestors, target, ...descendants].slice(0, 15);
+}
+
 function setView(view) {
+  closePostMenu();
+  hideHoverCard();
   currentView = view;
   $("feedView").classList.toggle("hidden", view !== "feed");
   $("charactersView").classList.toggle("hidden", view !== "characters");
@@ -809,7 +856,7 @@ function renderQuotedCard(quoteId) {
   </div>`;
 }
 
-function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true, isFocused = false, clickable = true, isPinned = false, showPinBtn = false } = {}) {
+function renderPostCard(entry, { isChild = false, hasNextInThread = false, showReplyContext = true, isFocused = false, clickable = true, isPinned = false } = {}) {
   const isPureRepost = entry.type === "repost" && entry.repostOfId;
   const reposter = isPureRepost ? personById(entry.authorId) || { id: "", name: "Неизвестный", handle: "user" } : null;
   const p = isPureRepost ? postById(entry.repostOfId) : entry;
@@ -819,14 +866,11 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
       ${isPinned ? `<div class="pinned-banner">${iconSvg("pin")}<span>Закреплено</span></div>` : ""}
       <div class="repost-banner">${iconSvg("repost")}<span>${escapeHtml(reposter.name)} ретвитнул(а)</span></div>
       <div class="quoted-missing">Исходная публикация была удалена.</div>
-      ${canEditCharacter(reposter) ? `<div class="post-actions" style="margin-top:8px"><button class="danger-action" data-delete-post="${entry.id}">Убрать ретвит</button></div>` : ""}
+      ${canEditCharacter(reposter) ? `<div style="margin-top:8px"><button class="text-button danger-link" data-delete-post="${entry.id}">Убрать ретвит</button></div>` : ""}
     </article>`;
   }
 
   const c = personById(p.authorId) || { id: "", name: "Неизвестный автор", handle: "user" };
-  const ownerChar = isPureRepost ? reposter : c;
-  const editable = canEditCharacter(ownerChar);
-  const pinnedHere = ownerChar?.pinnedPostId === entry.id;
   const images = getPostImages(p);
   const parentPost = p.replyToId ? postById(p.replyToId) : null;
   const parentAuthor = parentPost ? personById(parentPost.authorId) : null;
@@ -857,7 +901,7 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
             <span>${escapeHtml(handleValue(c.handle))}</span>
           </div>
           ${!isFocused ? `<time class="post-time">${escapeHtml(formatDate(p.date))}</time>` : ""}
-          ${!isPureRepost && canEditCharacter(c) ? `<button class="more-button" data-edit-post="${p.id}" aria-label="Редактировать">···</button>` : ""}
+          <button type="button" class="more-button" data-post-menu="${entry.id}" aria-label="Действия с постом">···</button>
         </div>
         ${showReplyContext && !isChild && parentAuthor ? `<div class="replying-to">В ответ <b>${escapeHtml(handleValue(parentAuthor.handle))}</b></div>` : ""}
         ${p.type === "reply" && !parentAuthor ? `<span class="post-type">ОТВЕТ</span>` : ""}
@@ -870,16 +914,112 @@ function renderPostCard(entry, { isChild = false, hasNextInThread = false, showR
           <button type="button" class="stat-btn repost-btn" data-repost-post="${p.id}" title="Ретвитнуть или цитировать">${iconSvg("repost")}<span>${repostTotal}</span></button>
           <button type="button" class="stat-btn like-btn" data-like-post="${p.id}" title="Лайк">${iconSvg("like")}<span>${likeTotal}</span></button>
           <span class="stat-btn views-stat" title="Просмотры">${iconSvg("views")}<span>${viewTotal}</span></span>
-          <div class="post-actions">
-            ${showPinBtn && editable ? `<button class="${pinnedHere ? "pin-active" : ""}" data-pin-post="${entry.id}" title="${pinnedHere ? "Открепить" : "Закрепить в профиле"}">${iconSvg("pin")}<span>${pinnedHere ? "Открепить" : "Закрепить"}</span></button>` : ""}
-            <button data-share-post="${p.id}" title="Скопировать прямую ссылку">${iconSvg("link")}</button>
-            <button class="screen-btn" data-export-post="${entry.id}" title="Сделать скриншот поста">${iconSvg("screen")}<span>Скрин</span></button>
-            ${editable ? `<button class="danger-action" data-delete-post="${entry.id}">Удалить</button>` : ""}
-          </div>
         </div>
       </div>
     </div>
   </article>`;
+}
+
+/* ---------- Post Action Menu (···) ---------- */
+function closePostMenu() {
+  openMenuEntryId = null;
+  $("postMenu").classList.add("hidden");
+  $("postMenu").innerHTML = "";
+}
+
+function openPostMenu(btn, entryId) {
+  if (openMenuEntryId === entryId && !$("postMenu").classList.contains("hidden")) {
+    closePostMenu();
+    return;
+  }
+  const entry = postById(entryId);
+  if (!entry) return;
+
+  const isPureRepost = entry.type === "repost" && entry.repostOfId;
+  const reposter = isPureRepost ? personById(entry.authorId) : null;
+  const p = isPureRepost ? postById(entry.repostOfId) || entry : entry;
+  const c = personById(p.authorId);
+  const ownerChar = isPureRepost ? reposter : c;
+  const editable = canEditCharacter(ownerChar);
+  const pinnedHere = ownerChar?.pinnedPostId === entry.id;
+  const hasThread = getThreadPosts(p.id).length > 1;
+
+  let itemsHtml = "";
+  if (editable && !isPureRepost) {
+    itemsHtml += `<button type="button" class="post-menu-item" data-menu-action="edit" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("edit")}<span>Редактировать</span></button>`;
+  }
+  if (editable) {
+    itemsHtml += `<button type="button" class="post-menu-item" data-menu-action="pin" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("pin")}<span>${pinnedHere ? "Открепить из профиля" : "Закрепить в профиле"}</span></button>`;
+  }
+  itemsHtml += `<button type="button" class="post-menu-item" data-menu-action="export-single" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("screen")}<span>Скриншот поста</span></button>`;
+  if (hasThread) {
+    itemsHtml += `<button type="button" class="post-menu-item" data-menu-action="export-thread" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("thread")}<span>Скриншот всей ветки</span></button>`;
+  }
+  itemsHtml += `<button type="button" class="post-menu-item" data-menu-action="share" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("link")}<span>Скопировать ссылку</span></button>`;
+  if (editable) {
+    itemsHtml += `<button type="button" class="post-menu-item danger" data-menu-action="delete" data-entry="${entry.id}" data-post-id="${p.id}">${iconSvg("trash")}<span>Удалить</span></button>`;
+  }
+
+  const menu = $("postMenu");
+  menu.innerHTML = itemsHtml;
+  menu.classList.remove("hidden");
+  openMenuEntryId = entryId;
+
+  const rect = btn.getBoundingClientRect();
+  const mw = menu.offsetWidth || 215;
+  const mh = menu.offsetHeight || 160;
+  const left = Math.min(window.innerWidth - mw - 12, Math.max(12, rect.right - mw));
+  const top = rect.bottom + mh + 12 > window.innerHeight ? Math.max(12, rect.top - mh - 6) : rect.bottom + 6;
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+}
+
+/* ---------- Hover Card (мини-карточка при наведении) ---------- */
+function hideHoverCard() {
+  clearTimeout(hoverShowTimer);
+  clearTimeout(hoverHideTimer);
+  hoverCharId = null;
+  $("hoverCard").classList.add("hidden");
+}
+
+function scheduleHideHoverCard() {
+  clearTimeout(hoverShowTimer);
+  clearTimeout(hoverHideTimer);
+  hoverHideTimer = setTimeout(hideHoverCard, 200);
+}
+
+function showHoverCardFor(triggerEl, charObj) {
+  if (!charObj) return;
+  const card = $("hoverCard");
+  const studioFollowing = getStudioFollowing(charObj.id);
+  const studioFollowers = getStudioFollowers(charObj.id);
+  const displayFollowing = Math.max(Number(charObj.following) || 0, studioFollowing.length);
+  const displayFollowers = Math.max(Number(charObj.followers) || 0, studioFollowers.length);
+
+  card.dataset.hoverProfile = charObj.id;
+  card.innerHTML = `
+    <div class="hover-card-cover" style="${charObj.banner ? `background-image:url('${escapeHtml(displayImgSrc(charObj.banner))}')` : ""}"></div>
+    <div class="hover-card-body">
+      <div class="hover-card-av">${avatarHtml(charObj)}</div>
+      <div class="hover-card-name">${escapeHtml(charObj.name)}${badgesHtml(charObj)}</div>
+      <div class="hover-card-handle">${escapeHtml(handleValue(charObj.handle))}</div>
+      ${charObj.bio ? `<div class="hover-card-bio">${escapeHtml(charObj.bio)}</div>` : ""}
+      <div class="hover-card-stats">
+        <span><b>${displayFollowing}</b> в читаемых</span>
+        <span><b>${displayFollowers}</b> читателей</span>
+      </div>
+    </div>
+  `;
+  card.classList.remove("hidden");
+  hoverCharId = charObj.id;
+
+  const rect = triggerEl.getBoundingClientRect();
+  const cw = card.offsetWidth || 280;
+  const ch = card.offsetHeight || 200;
+  const left = Math.min(window.innerWidth - cw - 12, Math.max(12, rect.left));
+  const top = rect.bottom + ch + 12 > window.innerHeight ? Math.max(12, rect.top - ch - 8) : rect.bottom + 8;
+  card.style.left = `${left}px`;
+  card.style.top = `${top}px`;
 }
 
 function matchesSearch(entry, q) {
@@ -1012,6 +1152,9 @@ function renderPostDetail() {
     return;
   }
 
+  const threadLen = getThreadPosts(focused.id).length;
+  $("detailExportThreadBtn").classList.toggle("hidden", threadLen <= 1);
+
   const ancestors = [];
   let cursor = focused;
   const seen = new Set([focused.id]);
@@ -1032,8 +1175,7 @@ function renderPostDetail() {
     hasNextInThread: false,
     showReplyContext: false,
     isFocused: true,
-    clickable: false,
-    showPinBtn: true
+    clickable: false
   });
 
   $("detailThreadList").innerHTML = ancestorsHtml + focusedHtml;
@@ -1174,6 +1316,7 @@ function renderCharacters() {
 
 function openProfile(id) {
   if (!personById(id)) return;
+  hideHoverCard();
   if (currentView === "feed") {
     savedScroll.feed = window.scrollY;
   }
@@ -1253,7 +1396,7 @@ function renderProfile() {
   }
 
   let shown = posts;
-  if (activeProfileFilter === "all" || activeProfileFilter === "posts") {
+  if (activeProfileFilter === "all") {
     shown = posts.filter((p) => p.type !== "reply");
   } else if (activeProfileFilter === "replies") {
     shown = posts.filter((p) => p.type === "reply");
@@ -1263,10 +1406,10 @@ function renderProfile() {
   let html = "";
   const pinnedPost = activeProfileFilter !== "replies" && c.pinnedPostId ? shown.find((p) => p.id === c.pinnedPostId) : null;
   if (pinnedPost) {
-    html += renderPostCard(pinnedPost, { showReplyContext: true, clickable: true, isPinned: true, showPinBtn: true });
+    html += renderPostCard(pinnedPost, { showReplyContext: true, clickable: true, isPinned: true });
     shown = shown.filter((p) => p.id !== pinnedPost.id);
   }
-  html += shown.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true, showPinBtn: true })).join("");
+  html += shown.map((p) => renderPostCard(p, { showReplyContext: true, clickable: true })).join("");
 
   $("profileFeed").innerHTML = html || `<div class="empty-state" style="margin:16px"><strong>Пока нет записей</strong><p>Публикации ${escapeHtml(c.name)} появятся здесь.</p></div>`;
 }
@@ -1750,7 +1893,7 @@ async function deleteCharacter(id) {
   showToast("Персонаж удалён");
 }
 
-/* ---------- PNG Export Modal + Vector Canvas ---------- */
+/* ---------- PNG Export Modal + Single & Thread Canvas ---------- */
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1789,6 +1932,7 @@ const EXPORT_PALETTES = {
     accent: "#1d9bf0",
     pillBg: "#e8f5fd",
     line: "#eff3f4",
+    threadLine: "#cfd9de",
     avatarBg: "#e8f5fd",
     avatarInk: "#1d9bf0",
     font: "-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif",
@@ -1804,6 +1948,7 @@ const EXPORT_PALETTES = {
     accent: "#1d9bf0",
     pillBg: "rgba(29, 155, 240, 0.16)",
     line: "#38444d",
+    threadLine: "#3d5466",
     avatarBg: "#1e2732",
     avatarInk: "#1d9bf0",
     font: "-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif",
@@ -2199,12 +2344,235 @@ async function renderPostToBlob(entryId, styleKey) {
   return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
+async function renderThreadToBlob(entryId, styleKey) {
+  const items = getThreadPosts(entryId);
+  if (items.length <= 1) return renderPostToBlob(entryId, styleKey);
+
+  const pal = EXPORT_PALETTES[styleKey] || EXPORT_PALETTES["twitter-light"];
+  const width = 900;
+  const outerPad = 28;
+  const innerPad = 48;
+  const avR = 24;
+  const avCenterX = innerPad + avR;
+  const textX = innerPad + avR * 2 + 16;
+  const contentW = width - innerPad - textX;
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const textFont = `22px ${pal.font}`;
+  const lineH = 33;
+
+  const avatarCache = new Map();
+  const uniqueCharIds = [...new Set(items.map((p) => p.authorId))];
+  await Promise.all(
+    uniqueCharIds.map(async (cid) => {
+      const c = personById(cid);
+      if (c?.avatar) avatarCache.set(cid, await loadImgForCanvas(c.avatar));
+    })
+  );
+
+  const prepared = await Promise.all(
+    items.map(async (p) => {
+      const c = personById(p.authorId) || { name: "Unknown", handle: "user" };
+      const lines = wrapText(ctx, p.text || "", contentW, textFont);
+      const imgs = (await Promise.all(getPostImages(p).map(loadImgForCanvas))).filter(Boolean);
+      const rawQ = p.quoteOfId ? postById(p.quoteOfId) : null;
+      const qAuthor = rawQ ? personById(rawQ.authorId) || { name: "Unknown", handle: "user" } : null;
+      const qPost = rawQ && canViewPrivateCharacter(qAuthor) ? rawQ : null;
+      const qLines = qPost && qPost.text ? wrapText(ctx, qPost.text, contentW - 36, `18px ${pal.font}`).slice(0, 4) : [];
+      const qImgs = qPost ? (await Promise.all(getPostImages(qPost).map(loadImgForCanvas))).filter(Boolean) : [];
+      return { p, c, lines, imgs, qPost, qAuthor, qLines, qImgs };
+    })
+  );
+
+  let curY = outerPad + 28;
+  const layouts = prepared.map((item, idx) => {
+    const startY = curY;
+    const avCenterY = startY + avR;
+
+    const headerH = 32;
+    const textH = Math.max(1, item.lines.length) * lineH;
+
+    let imgW = 0;
+    let imgH = 0;
+    if (item.imgs.length === 1) {
+      const sc = Math.min(contentW / item.imgs[0].width, 460 / item.imgs[0].height);
+      imgW = Math.round(item.imgs[0].width * sc);
+      imgH = Math.round(item.imgs[0].height * sc);
+    } else if (item.imgs.length > 1) {
+      imgW = contentW;
+      imgH = item.imgs.length === 2 ? 280 : 350;
+    }
+    const imgBlockH = item.imgs.length ? imgH + 14 : 0;
+
+    let qImgW = 0;
+    let qImgH = 0;
+    const qMaxW = contentW - 32;
+    if (item.qImgs.length === 1) {
+      const sc = Math.min(qMaxW / item.qImgs[0].width, 260 / item.qImgs[0].height);
+      qImgW = Math.round(item.qImgs[0].width * sc);
+      qImgH = Math.round(item.qImgs[0].height * sc);
+    } else if (item.qImgs.length > 1) {
+      qImgW = qMaxW;
+      qImgH = 200;
+    }
+
+    let qH = 0;
+    let quoteBlockH = 0;
+    if (item.qPost && item.qAuthor) {
+      const qTextOff = item.qLines.length ? 16 + item.qLines.length * 25 : 10;
+      const qImgOff = item.qImgs.length ? (item.qLines.length ? -4 : 0) + qImgH + 16 : -2;
+      qH = 40 + qTextOff + qImgOff;
+      quoteBlockH = qH + 14;
+    }
+
+    const statsH = 38;
+    const blockH = Math.max(avR * 2, headerH + textH + imgBlockH + quoteBlockH + statsH);
+    const gapAfter = idx < prepared.length - 1 ? 20 : 12;
+    curY = startY + blockH + gapAfter;
+
+    return { ...item, startY, avCenterY, headerH, textH, imgW, imgH, imgBlockH, qH, quoteBlockH, qImgW, qImgH, blockH };
+  });
+
+  const height = curY + outerPad + 12;
+  canvas.width = width;
+  canvas.height = height;
+
+  ctx.fillStyle = pal.outerBg;
+  ctx.fillRect(0, 0, width, height);
+
+  drawRoundRect(ctx, outerPad, outerPad, width - outerPad * 2, height - outerPad * 2, pal.radius);
+  ctx.fillStyle = pal.cardBg;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = pal.cardBorder;
+  ctx.stroke();
+
+  ctx.strokeStyle = pal.threadLine;
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i < layouts.length - 1; i++) {
+    ctx.beginPath();
+    ctx.moveTo(avCenterX, layouts[i].avCenterY + avR + 5);
+    ctx.lineTo(avCenterX, layouts[i + 1].avCenterY - avR - 5);
+    ctx.stroke();
+  }
+
+  for (const lay of layouts) {
+    const { p, c, lines, imgs, qPost, qAuthor, qLines, qImgs, startY, avCenterY } = lay;
+    const avImg = avatarCache.get(c.id);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(avCenterX, avCenterY, avR, 0, Math.PI * 2);
+    ctx.fillStyle = pal.avatarBg;
+    ctx.fill();
+    ctx.clip();
+    if (avImg) {
+      drawImageCover(ctx, avImg, avCenterX - avR, avCenterY - avR, avR * 2, avR * 2);
+    } else {
+      ctx.fillStyle = pal.avatarInk;
+      ctx.font = `bold 17px ${pal.font}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(initials(c.name), avCenterX, avCenterY + 1);
+    }
+    ctx.restore();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = pal.ink;
+    ctx.font = `bold 19px ${pal.font}`;
+    ctx.fillText(c.name, textX, startY + 20);
+    let hx = textX + ctx.measureText(c.name).width + 5;
+    if (c.isVerified) {
+      drawCanvasVerified(ctx, hx, startY + 3, 18);
+      hx += 21;
+    }
+    if (c.isPrivate) {
+      drawCanvasIcon(ctx, SVG_PATHS.lock, hx, startY + 4, 16, pal.muted);
+      hx += 19;
+    }
+    ctx.fillStyle = pal.muted;
+    ctx.font = `15px ${pal.font}`;
+    ctx.fillText(`${handleValue(c.handle)} · ${formatDate(p.date)}`, hx + 2, startY + 20);
+
+    let y = startY + lay.headerH;
+    ctx.font = textFont;
+    for (const line of lines) {
+      drawRichLine(ctx, line, textX, y + 20, pal);
+      y += lineH;
+    }
+
+    if (imgs.length) {
+      const imgY = y + 8;
+      drawMediaCollageOnCanvas(ctx, imgs, textX, imgY, lay.imgW, lay.imgH, 14, pal.cardBorder);
+      y = imgY + lay.imgH + 6;
+    }
+
+    if (qPost && qAuthor) {
+      const qY = y + 8;
+      drawRoundRect(ctx, textX, qY, contentW, lay.qH, 12);
+      ctx.fillStyle = pal.quoteBg;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = pal.cardBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = `bold 15px ${pal.font}`;
+      ctx.fillText(qAuthor.name, textX + 14, qY + 25);
+      const qnW = ctx.measureText(qAuthor.name).width;
+      ctx.fillStyle = pal.muted;
+      ctx.font = `14px ${pal.font}`;
+      ctx.fillText(" " + handleValue(qAuthor.handle), textX + 18 + qnW, qY + 25);
+
+      let qiy = qY + 40;
+      if (qLines.length) {
+        qiy += 14;
+        ctx.font = `18px ${pal.font}`;
+        for (const ql of qLines) {
+          drawRichLine(ctx, ql, textX + 14, qiy, pal);
+          qiy += 25;
+        }
+      } else {
+        qiy += 10;
+      }
+      if (qImgs.length) {
+        const qImgY = qiy - (qLines.length ? 4 : 0);
+        drawMediaCollageOnCanvas(ctx, qImgs, textX + 14, qImgY, lay.qImgW, lay.qImgH, 10, pal.cardBorder);
+      }
+      y = qY + lay.qH + 6;
+    }
+
+    const sy = y + 10;
+    const stats = [
+      { icon: "reply", val: Math.max(Number(p.comments) || 0, countRealReplies(p.id)) },
+      { icon: "repost", val: Math.max(Number(p.reposts) || 0, countRealReposts(p.id)) },
+      { icon: "like", val: Number(p.likes) || 0 },
+      { icon: "views", val: Number(p.views) || 0 }
+    ];
+    let sx = textX;
+    ctx.font = `15px ${pal.font}`;
+    for (const st of stats) {
+      drawCanvasIcon(ctx, SVG_PATHS[st.icon], sx, sy, 18, pal.muted);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText(String(st.val), sx + 24, sy + 14);
+      sx += 100;
+    }
+  }
+
+  return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
 async function refreshExportPreview() {
   if (!exportPostId) return;
   document.querySelectorAll("[data-export-style]").forEach((b) => {
     b.classList.toggle("active", b.dataset.exportStyle === exportStyle);
   });
-  const blob = await renderPostToBlob(exportPostId, exportStyle);
+  document.querySelectorAll("[data-export-mode]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.exportMode === exportMode);
+  });
+  const blob = exportMode === "thread" ? await renderThreadToBlob(exportPostId, exportStyle) : await renderPostToBlob(exportPostId, exportStyle);
   if (!blob) return;
   exportBlob = blob;
   if (exportPreviewUrl) URL.revokeObjectURL(exportPreviewUrl);
@@ -2212,9 +2580,13 @@ async function refreshExportPreview() {
   $("exportPreviewImg").src = exportPreviewUrl;
 }
 
-async function openExportModal(id) {
+async function openExportModal(id, mode = "single") {
   exportPostId = id;
   exportStyle = getTheme() === "dim" ? "twitter-dim" : "twitter-light";
+  const threadCount = getThreadPosts(id).length;
+  exportMode = mode === "thread" && threadCount > 1 ? "thread" : "single";
+  $("exportThreadCount").textContent = threadCount;
+  $("exportModeBar").classList.toggle("hidden", threadCount <= 1);
   $("exportPreviewImg").removeAttribute("src");
   $("exportModal").classList.remove("hidden");
   await refreshExportPreview();
@@ -2377,6 +2749,9 @@ $("feedSearchInput").addEventListener("input", (e) => {
 $("clearSearchBtn").onclick = () => setSearchQuery("");
 
 $("detailReplySubmitBtn").onclick = submitDetailReply;
+$("detailExportThreadBtn").onclick = () => {
+  if (activeDetailPostId) openExportModal(activeDetailPostId, "thread");
+};
 $("detailBackBtn").onclick = () => {
   const target = previousView === "profile" && activeProfileId ? "profile" : "feed";
   setView(target);
@@ -2459,22 +2834,91 @@ $("detailReplyImage").addEventListener("change", async (e) => {
 
 document.addEventListener("click", (e) => {
   const rm = e.target.closest("[data-remove-thumb]");
-  if (!rm) return;
-  const [scope, idxStr] = rm.dataset.removeThumb.split(":");
-  const idx = Number(idxStr);
-  if (scope === "quick") {
-    quickImages.splice(idx, 1);
-    renderThumbStrip("quickImagePreviews", quickImages, "quick");
-    $("quickImageName").textContent = quickImages.length ? `Фото: ${quickImages.length}/4` : "";
-  } else if (scope === "post") {
-    postImages.splice(idx, 1);
-    updatePostImageUI();
-  } else if (scope === "detail") {
-    detailReplyImages.splice(idx, 1);
-    renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
-    $("detailReplyImageName").textContent = detailReplyImages.length ? `Фото: ${detailReplyImages.length}/4` : "";
+  if (rm) {
+    const [scope, idxStr] = rm.dataset.removeThumb.split(":");
+    const idx = Number(idxStr);
+    if (scope === "quick") {
+      quickImages.splice(idx, 1);
+      renderThumbStrip("quickImagePreviews", quickImages, "quick");
+      $("quickImageName").textContent = quickImages.length ? `Фото: ${quickImages.length}/4` : "";
+    } else if (scope === "post") {
+      postImages.splice(idx, 1);
+      updatePostImageUI();
+    } else if (scope === "detail") {
+      detailReplyImages.splice(idx, 1);
+      renderThumbStrip("detailReplyPreviews", detailReplyImages, "detail");
+      $("detailReplyImageName").textContent = detailReplyImages.length ? `Фото: ${detailReplyImages.length}/4` : "";
+    }
+    return;
+  }
+
+  if (!e.target.closest("#postMenu") && !e.target.closest("[data-post-menu]")) {
+    closePostMenu();
   }
 });
+
+$("postMenu").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-menu-action]");
+  if (!btn) return;
+  const { menuAction, entry, postId } = btn.dataset;
+  closePostMenu();
+  if (menuAction === "edit") openPostModal(postId);
+  else if (menuAction === "pin") togglePinPost(entry);
+  else if (menuAction === "export-single") openExportModal(entry, "single");
+  else if (menuAction === "export-thread") openExportModal(postId, "thread");
+  else if (menuAction === "share") copyDirectUrl(`?post=${encodeURIComponent(postId)}`, "Ссылка на пост скопирована!");
+  else if (menuAction === "delete") deletePost(entry);
+});
+
+window.addEventListener("scroll", () => {
+  if (!$("postMenu").classList.contains("hidden")) closePostMenu();
+}, { passive: true });
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closePostMenu();
+    hideHoverCard();
+  }
+});
+
+/* ---------- Hover Card Events (Desktop) ---------- */
+if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+  document.addEventListener("mouseover", (e) => {
+    if (e.target.closest("#hoverCard")) {
+      clearTimeout(hoverHideTimer);
+      return;
+    }
+    const trigger = e.target.closest("[data-open-profile], [data-mention]");
+    if (!trigger) return;
+
+    let charObj = null;
+    if (trigger.dataset.openProfile) {
+      charObj = personById(trigger.dataset.openProfile);
+    } else if (trigger.dataset.mention) {
+      const h = trigger.dataset.mention.toLowerCase();
+      charObj = state.characters.find((c) => handleValue(c.handle).toLowerCase() === h);
+    }
+    if (!charObj) return;
+    if (hoverCharId === charObj.id && !$("hoverCard").classList.contains("hidden")) {
+      clearTimeout(hoverHideTimer);
+      return;
+    }
+    clearTimeout(hoverShowTimer);
+    clearTimeout(hoverHideTimer);
+    hoverShowTimer = setTimeout(() => showHoverCardFor(trigger, charObj), 320);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest("#hoverCard") || e.target.closest("[data-open-profile], [data-mention]")) {
+      scheduleHideHoverCard();
+    }
+  });
+
+  $("hoverCard").addEventListener("click", () => {
+    const cid = $("hoverCard").dataset.hoverProfile;
+    if (cid) openProfile(cid);
+  });
+}
 
 $("profileBackBtn").onclick = () => {
   setView("feed");
@@ -2554,6 +2998,12 @@ function handleRichLinkClick(e) {
 function handlePostContainerClick(e) {
   if (handleRichLinkClick(e)) return;
 
+  const menuBtn = e.target.closest("[data-post-menu]");
+  if (menuBtn) {
+    e.stopPropagation();
+    openPostMenu(menuBtn, menuBtn.dataset.postMenu);
+    return;
+  }
   const zoomPost = e.target.closest("[data-zoom-post]");
   if (zoomPost) {
     e.stopPropagation();
@@ -2564,18 +3014,6 @@ function handlePostContainerClick(e) {
   if (profile) {
     e.stopPropagation();
     openProfile(profile.dataset.openProfile);
-    return;
-  }
-  const pin = e.target.closest("[data-pin-post]");
-  if (pin) {
-    e.stopPropagation();
-    togglePinPost(pin.dataset.pinPost);
-    return;
-  }
-  const share = e.target.closest("[data-share-post]");
-  if (share) {
-    e.stopPropagation();
-    copyDirectUrl(`?post=${encodeURIComponent(share.dataset.sharePost)}`, "Ссылка на пост скопирована!");
     return;
   }
   const reply = e.target.closest("[data-reply-post]");
@@ -2597,22 +3035,10 @@ function handlePostContainerClick(e) {
     likePost(like.dataset.likePost);
     return;
   }
-  const edit = e.target.closest("[data-edit-post]");
-  if (edit) {
-    e.stopPropagation();
-    openPostModal(edit.dataset.editPost);
-    return;
-  }
   const del = e.target.closest("[data-delete-post]");
   if (del) {
     e.stopPropagation();
     deletePost(del.dataset.deletePost);
-    return;
-  }
-  const exp = e.target.closest("[data-export-post]");
-  if (exp) {
-    e.stopPropagation();
-    openExportModal(exp.dataset.exportPost);
     return;
   }
   const openPost = e.target.closest("[data-open-post]");
@@ -2645,13 +3071,21 @@ $("characterGrid").addEventListener("click", (e) => {
 
 $("exportModal").addEventListener("click", async (e) => {
   const pill = e.target.closest("[data-export-style]");
-  if (!pill) return;
-  exportStyle = pill.dataset.exportStyle;
-  await refreshExportPreview();
+  if (pill) {
+    exportStyle = pill.dataset.exportStyle;
+    await refreshExportPreview();
+    return;
+  }
+  const modePill = e.target.closest("[data-export-mode]");
+  if (modePill) {
+    exportMode = modePill.dataset.exportMode;
+    await refreshExportPreview();
+  }
 });
 $("exportDownloadBtn").onclick = () => {
   if (!exportBlob || !exportPostId) return;
-  downloadBlob(exportBlob, `post-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
+  const suffix = exportMode === "thread" ? "thread" : "post";
+  downloadBlob(exportBlob, `${suffix}-${exportPostId.slice(0, 8)}-${exportStyle}.png`);
   showToast("Скриншот скачан!");
 };
 
