@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-04T19:48:53.095Z",
+  "updatedAt": "2026-12-07T07:01:35.593Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -935,6 +935,20 @@
         "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
       ],
       "image": "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
+    },
+    {
+      "id": "23777d24-dddc-4f82-bcfd-c53e547269c2",
+      "authorId": "86f2a0d1-da47-4dfc-8803-400f1507a86c",
+      "text": "пипко попка",
+      "date": "2026-12-07T07:01:25.466Z",
+      "updatedAt": "2026-12-07T07:01:25.466Z",
+      "type": "post",
+      "likes": 0,
+      "reposts": 0,
+      "views": 0,
+      "comments": 0,
+      "images": [],
+      "image": ""
     }
   ],
   "deleted": {
