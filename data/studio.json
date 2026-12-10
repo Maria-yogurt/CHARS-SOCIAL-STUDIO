@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-10T17:06:16.384Z",
+  "updatedAt": "2026-12-10T17:06:48.313Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -955,7 +955,7 @@
     {
       "id": "aadf5796-7070-4a02-871e-e9915b51d0fa",
       "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
-      "text": "нашли открытую крышу\nСТОИМ типа в эдите",
+      "text": "нашли открытую крышу\nстоим типа в эдите",
       "date": "2026-12-09T15:04:00.000Z",
       "type": "post",
       "likes": 1250,
@@ -966,7 +966,7 @@
         "data/images/pt-aadf5796-7-mxht6e73-1.jpg"
       ],
       "image": "data/images/pt-aadf5796-7-mxht6e73-1.jpg",
-      "updatedAt": "2026-12-10T17:05:44.632Z"
+      "updatedAt": "2026-12-10T17:06:39.270Z"
     }
   ],
   "deleted": {
