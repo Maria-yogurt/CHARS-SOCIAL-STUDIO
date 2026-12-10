@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-07T07:01:51.511Z",
+  "updatedAt": "2026-12-10T17:04:41.094Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -935,6 +935,22 @@
         "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
       ],
       "image": "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
+    },
+    {
+      "id": "46c424a0-26ec-474a-9e47-52024397c4b4",
+      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "text": "тих тих...)",
+      "date": "2026-12-10T17:03:00.000Z",
+      "updatedAt": "2026-12-10T17:04:22.542Z",
+      "type": "post",
+      "likes": 5570,
+      "reposts": 68,
+      "views": 8635,
+      "comments": 47,
+      "images": [
+        "data/images/pt-46c424a0-2-mxht4nxf-1.jpg"
+      ],
+      "image": "data/images/pt-46c424a0-2-mxht4nxf-1.jpg"
     }
   ],
   "deleted": {
