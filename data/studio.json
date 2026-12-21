@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-21T13:05:29.303Z",
+  "updatedAt": "2026-12-21T13:08:28.877Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -983,6 +983,22 @@
       ],
       "image": "data/images/pt-b54dd582-0-mxxafg4c-1.jpg",
       "updatedAt": "2026-12-21T13:05:17.396Z"
+    },
+    {
+      "id": "09e9f787-026b-4d1f-9dcf-a95f6dee843d",
+      "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
+      "text": "пародия на некоего мистера В",
+      "date": "2026-12-21T13:07:00.000Z",
+      "type": "post",
+      "likes": 201,
+      "reposts": 6,
+      "views": 982,
+      "comments": 14,
+      "images": [
+        "data/images/pt-09e9f787-0-mxxajazl-1.jpg"
+      ],
+      "image": "data/images/pt-09e9f787-0-mxxajazl-1.jpg",
+      "updatedAt": "2026-12-21T13:08:17.371Z"
     }
   ],
   "deleted": {
