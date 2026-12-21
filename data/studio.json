@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-21T13:16:40.669Z",
+  "updatedAt": "2026-12-21T13:17:08.285Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -974,15 +974,15 @@
       "text": "итогов года не будет\nменя убил монтаж и реальная работа",
       "date": "2026-12-21T13:04:00.000Z",
       "type": "post",
-      "likes": 3680,
-      "reposts": 29,
-      "views": 5678,
+      "likes": 301,
+      "reposts": 13,
+      "views": 1701,
       "comments": 21,
       "images": [
         "data/images/pt-b54dd582-0-mxxafg4c-1.jpg"
       ],
       "image": "data/images/pt-b54dd582-0-mxxafg4c-1.jpg",
-      "updatedAt": "2026-12-21T13:16:30.139Z"
+      "updatedAt": "2026-12-21T13:16:57.651Z"
     },
     {
       "id": "09e9f787-026b-4d1f-9dcf-a95f6dee843d",
