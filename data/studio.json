@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-21T13:20:59.161Z",
+  "updatedAt": "2026-12-21T13:23:09.901Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -971,7 +971,7 @@
     {
       "id": "b54dd582-0ee0-4de5-afe2-910f67fb61bb",
       "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
-      "text": "итогов года не будет\nменя убил монтаж и реальная работа",
+      "text": "итогов года не будет\nменя убил монтаж и реальная жизнб",
       "date": "2026-12-21T13:04:00.000Z",
       "type": "post",
       "likes": 301,
@@ -982,7 +982,7 @@
         "data/images/pt-b54dd582-0-mxxafg4c-1.jpg"
       ],
       "image": "data/images/pt-b54dd582-0-mxxafg4c-1.jpg",
-      "updatedAt": "2026-12-21T13:16:57.651Z"
+      "updatedAt": "2026-12-21T13:22:49.515Z"
     },
     {
       "id": "09e9f787-026b-4d1f-9dcf-a95f6dee843d",
@@ -1020,8 +1020,8 @@
       "id": "5a8db111-5158-4e3a-b763-3af48bc92edb",
       "authorId": "5f30d35d-7044-4d3f-b8c6-6c8030105a78",
       "text": "похоже, 10/10",
-      "date": "2026-12-21T13:19:00.000Z",
-      "updatedAt": "2026-12-21T13:19:56.539Z",
+      "date": "2026-12-21T14:19:00.000Z",
+      "updatedAt": "2026-12-21T13:21:13.683Z",
       "type": "reply",
       "replyToId": "09e9f787-026b-4d1f-9dcf-a95f6dee843d",
       "likes": 101,
@@ -1035,7 +1035,7 @@
       "id": "e72c7f97-44be-4c1f-a232-6c6047f35264",
       "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "text": "нихуя, тут максимум 5/10",
-      "date": "2026-12-21T13:20:00.000Z",
+      "date": "2026-12-21T14:21:00.000Z",
       "type": "reply",
       "replyToId": "5a8db111-5158-4e3a-b763-3af48bc92edb",
       "likes": 22,
@@ -1044,7 +1044,7 @@
       "comments": 1,
       "images": [],
       "image": "",
-      "updatedAt": "2026-12-21T13:20:48.651Z"
+      "updatedAt": "2026-12-21T13:21:20.067Z"
     }
   ],
   "deleted": {
