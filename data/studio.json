@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-21T13:23:09.901Z",
+  "updatedAt": "2026-12-21T13:29:34.109Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -937,22 +937,6 @@
       "image": "data/images/pt-35d7a855-e-mx9e1v6h-1.jpg"
     },
     {
-      "id": "46c424a0-26ec-474a-9e47-52024397c4b4",
-      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
-      "text": "тих тих...)",
-      "date": "2026-12-10T17:03:00.000Z",
-      "updatedAt": "2026-12-10T17:04:22.542Z",
-      "type": "post",
-      "likes": 5570,
-      "reposts": 68,
-      "views": 8635,
-      "comments": 47,
-      "images": [
-        "data/images/pt-46c424a0-2-mxht4nxf-1.jpg"
-      ],
-      "image": "data/images/pt-46c424a0-2-mxht4nxf-1.jpg"
-    },
-    {
       "id": "aadf5796-7070-4a02-871e-e9915b51d0fa",
       "authorId": "1123cf0c-91fb-4519-b30c-1d6fa1b80867",
       "text": "нашли открытую крышу\nстоим типа в эдите",
@@ -1082,6 +1066,10 @@
       {
         "id": "23777d24-dddc-4f82-bcfd-c53e547269c2",
         "deletedAt": "2026-12-07T07:01:48.186Z"
+      },
+      {
+        "id": "46c424a0-26ec-474a-9e47-52024397c4b4",
+        "deletedAt": "2026-12-21T13:29:30.234Z"
       }
     ]
   }
