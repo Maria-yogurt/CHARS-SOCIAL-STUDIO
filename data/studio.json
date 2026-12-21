@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-21T13:11:49.840Z",
+  "updatedAt": "2026-12-21T13:16:40.669Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -970,7 +970,7 @@
     },
     {
       "id": "b54dd582-0ee0-4de5-afe2-910f67fb61bb",
-      "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
+      "authorId": "2aa989ee-d26f-4da5-9f60-23d22e112536",
       "text": "итогов года не будет\nменя убил монтаж и реальная работа",
       "date": "2026-12-21T13:04:00.000Z",
       "type": "post",
@@ -982,7 +982,7 @@
         "data/images/pt-b54dd582-0-mxxafg4c-1.jpg"
       ],
       "image": "data/images/pt-b54dd582-0-mxxafg4c-1.jpg",
-      "updatedAt": "2026-12-21T13:05:17.396Z"
+      "updatedAt": "2026-12-21T13:16:30.139Z"
     },
     {
       "id": "09e9f787-026b-4d1f-9dcf-a95f6dee843d",
