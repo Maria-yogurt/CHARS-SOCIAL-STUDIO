@@ -1,7 +1,7 @@
 {
   "app": "Social Studio",
   "version": 4,
-  "updatedAt": "2026-12-29T18:40:11.999Z",
+  "updatedAt": "2026-12-29T18:41:08.524Z",
   "characters": [
     {
       "id": "f696e8bb-e79c-4745-a013-825d3b810379",
@@ -1034,17 +1034,17 @@
       "id": "b060cfe4-a07d-4885-ace0-35aa4df7e351",
       "authorId": "f696e8bb-e79c-4745-a013-825d3b810379",
       "text": "пиздец",
-      "date": "2026-12-29T18:40:00.725Z",
-      "updatedAt": "2026-12-29T18:40:00.725Z",
+      "date": "2026-12-29T18:40:00.000Z",
+      "updatedAt": "2026-12-29T18:40:57.203Z",
       "type": "post",
-      "likes": 0,
-      "reposts": 0,
-      "views": 0,
-      "comments": 0,
+      "likes": 3651,
+      "reposts": 27,
+      "views": 5743,
+      "comments": 59,
       "images": [
-        "data/images/pt-b060cfe4-a-my91wplk-1.jpg"
+        "data/images/pt-b060cfe4-a-my91xx3o-1.jpg"
       ],
-      "image": "data/images/pt-b060cfe4-a-my91wplk-1.jpg"
+      "image": "data/images/pt-b060cfe4-a-my91xx3o-1.jpg"
     }
   ],
   "deleted": {
